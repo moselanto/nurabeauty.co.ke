@@ -2,6 +2,13 @@
 
 Last updated: 28 Nov 2026. Read this with [AGENTS.md](AGENTS.md) before changing anything, so finished work is not redone.
 
+## UPDATE 2026-12-08 - nura-experience 1.137.0: bundle links no longer crawlable (Search Console 5xx fix)
+
+- Search Console "Server error (5xx)" validation (started 2 Nov) failed on 23 Nov for two product URLs carrying the one-click bundle parameters: /product/loose-wave-wig/?nura_bundle=...&nura_bundle_nonce=... and /product/12-inches-wig/?nura_bundle=...&nura_bundle_nonce=... . With a valid nonce these URLs add items to a cart and 302 to /cart/, so crawlers were creating WooCommerce sessions and occasionally hit server errors; with an expired nonce they returned a cached 200 duplicate of the product page.
+- Fix (includes/class-product-page.php, handle_bundle()): crawlers (bot/crawl/spider user agents or empty UA) and any request with a missing or expired nonce are now sent one hop (301, X-Robots-Tag: noindex, follow) to the clean product permalink and never touch the cart. Real shoppers with a valid nonce keep the add-to-cart behaviour unchanged.
+- The "Add N items to cart" bundle link now has rel="nofollow".
+- Still open from the same check: /product/jerry-curls-22-wig/ returns 404 (not in nura_removed_product_redirects()); redirect target awaits the owner.
+
 ## UPDATE 28 Nov 2026 14:30 EAT (Ray) - wp-admin work today (no code): staff login address, 26-27 Nov books
 
 - **Private staff login address changed** (NURA Desk > Settings > Staff sign-in) from the guessable /nurastaff/ to a random address. The address is NOT recorded in this public repo: it is in option `nurax_login_slug`, was e-mailed to admin_email (care@nurabeauty.co.ke) and the owner has it. Verified signed-out: new address serves the login form (no-store, noindex); /nurastaff/, /wp-login.php, /wp-admin/, /login, /admin, /dashboard return 404.

@@ -270,7 +270,7 @@ class NURAX_Product_Page {
 			);
 			echo '<div class="nura-bundle-bar">';
 			echo '<span class="nura-bundle-bar__txt">' . esc_html__( 'Add the full care set to your cart', 'nura-experience' ) . '</span>';
-			echo '<a class="nura-btn nura-btn--gold nura-bundle-bar__btn" href="' . esc_url( $url ) . '">'
+			echo '<a class="nura-btn nura-btn--gold nura-bundle-bar__btn" rel="nofollow" href="' . esc_url( $url ) . '">'
 				. esc_html( sprintf( /* translators: 1: item count, 2: total price */ __( 'Add %1$d items to cart', 'nura-experience' ), count( $bundle ) ) )
 				. ' <span class="nura-bundle-bar__price">' . wp_kses_post( wc_price( $total ) ) . '</span></a>';
 			echo '</div>';
@@ -289,7 +289,19 @@ class NURAX_Product_Page {
 		if ( empty( $_GET['nura_bundle'] ) || ! function_exists( 'WC' ) || ! WC()->cart ) {
 			return;
 		}
-		if ( ! isset( $_GET['nura_bundle_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['nura_bundle_nonce'] ) ), 'nura_bundle' ) ) {
+		// Crawlers and expired or missing nonces never touch the cart: send
+		// them one hop (301) to the clean product URL, so search engines see
+		// the canonical page instead of a cart redirect or a stale variant.
+		$ua    = isset( $_SERVER['HTTP_USER_AGENT'] ) ? (string) wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) : '';
+		$bot   = '' === $ua || (bool) preg_match( '/bot|crawl|spider|slurp|mediapartners|facebookexternalhit|bingpreview|lighthouse|headless/i', $ua );
+		$valid = isset( $_GET['nura_bundle_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['nura_bundle_nonce'] ) ), 'nura_bundle' );
+		if ( $bot || ! $valid ) {
+			$clean = is_singular( 'product' ) ? get_permalink( get_queried_object_id() ) : home_url( remove_query_arg( array( 'nura_bundle', 'nura_bundle_nonce' ), wp_unslash( $_SERVER['REQUEST_URI'] ?? '/' ) ) );
+			if ( $clean ) {
+				header( 'X-Robots-Tag: noindex, follow', true );
+				wp_safe_redirect( $clean, 301 );
+				exit;
+			}
 			return;
 		}
 		$ids = array_filter( array_map( 'absint', explode( ',', sanitize_text_field( wp_unslash( $_GET['nura_bundle'] ) ) ) ) );

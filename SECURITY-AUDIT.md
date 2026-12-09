@@ -16,7 +16,7 @@ The code follows WordPress secure-coding practice throughout: prepared SQL, esca
 | SQL injection | Safe. Every query with dynamic data uses `$wpdb->prepare()`. Table names come only from `$wpdb->prefix` + fixed names. No NoSQL database is used. |
 | XSS | Safe. PHP output uses `esc_html` / `esc_attr` / `esc_url` / `wp_kses`; JavaScript renders data through an `esc()` helper or `textContent`. |
 | CSRF | All 60+ staff actions (`admin_post_*`, `wp_ajax_*`) call `check_admin_referer()` / `check_ajax_referer()`. Public cached forms use honeypot + time trap + rate limits instead of nonces (documented accepted risk). |
-| Broken authentication | Login lockout (5 per IP / 15 min, 10 per username / hour, 30 min lock), generic errors, bot traps, e-mail 2-step verification and new-device alerts for customers. |
+| Broken authentication | Login lockout (5 per IP / 15 min, 10 per username / hour, 30 min lock), one generic sign-in error and a silent lost-password answer (no account fishing, 1.139.0), bot traps, e-mail 2-step verification (password needed to turn it off), new-device alerts, other devices signed out on password change. |
 | Unauthorised access | Every NURA Desk screen requires the Desk capability; sensitive actions are additionally gated by owner-set Team permissions (prices, discounts, refunds, mark paid, exports, delete) and logged to the activity log. |
 | Session hijacking / expiry | Secure, HttpOnly WordPress cookies over HTTPS only; staff sessions 8 hours (3 days with "Remember me"); HSTS prevents cookie leakage over HTTP. |
 | Password security | WordPress core hashing (bcrypt from WP 6.8). Minimum 10 characters, cannot equal username or e-mail. Passwords are never logged or stored by our code. |
@@ -69,7 +69,18 @@ The code follows WordPress secure-coding practice throughout: prepared SQL, esca
 
 Verified with no change needed: all 60+ staff handlers (nonce + capability), POS AJAX (`check_ajax_referer` + capability), team permission changes (owner only + nonce), Vault (AES-256-GCM, random IV, authenticated tag, HMAC search index, key outside the database), Excel exports (inline strings, formula-safe), no `eval` / `unserialize` / shell functions / `$_FILES` handlers, no hard-coded secrets.
 
+## 4b. Changes 9 December 2026 (plugin 1.139.0)
+
+| # | Severity | Finding | Fix |
+| --- | --- | --- | --- |
+| 20 | High | Staff authenticator-app sign-in and the private login address were no longer loaded (the 8 Dec release dropped `class-nura-staff-login.php` from the plugin loader). | Loader restored; version 1.139.0. |
+| 21 | Low/Medium | My Account sign-in and lost-password forms told visitors whether an e-mail had an account. | Same message for every wrong login; same "reset link sent" screen for unknown e-mails (`class-nura-account-login.php`). |
+| 22 | Low | Two-step verification could be turned off by anyone holding a signed-in session. | Current password required, 5 tries per hour, e-mail confirmation to the customer. |
+| 23 | Low | Changing the password left other signed-in devices active. | Other sessions destroyed on password change. |
+
 ## 5. Accepted risks
+
+- Registration still says when an e-mail is already registered (WooCommerce default). Registration is limited to 3 per hour per IP.
 
 - Public forms on cached pages use honeypot + time trap + rate limits instead of nonces, so real customers are never blocked by an expired nonce. They only create leads or requests; they cannot change orders, prices or accounts.
 - A full script `Content-Security-Policy` is not enforced yet because the store loads Google Fonts, analytics, Meta/TikTok pixels and payment scripts. Next step: run `Content-Security-Policy-Report-Only` for two weeks, then enforce.

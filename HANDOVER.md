@@ -1,6 +1,19 @@
 # HANDOVER.md - current state for the next developer / AI agent
 
-Last updated: 28 Nov 2026. Read this with [AGENTS.md](AGENTS.md) before changing anything, so finished work is not redone.
+Last updated: 9 Dec 2026. Read this with [AGENTS.md](AGENTS.md) before changing anything, so finished work is not redone.
+
+## UPDATE 2026-12-09 - nura-experience 1.139.0: secure customer sign-in on /my-account/ + restored staff 2FA
+
+- **Regression fixed.** The 8 Dec commit (1.137.0, bundle-link fix) was made from an older copy of `nura-experience.php`: it set the version back from 1.138.0 to 1.137.0 and dropped the `require_once` lines for `class-nura-staff-login.php` (authenticator app for admins/shop managers + private staff login address) and `class-nura-gtag-once.php`. If that zip was installed, staff 2FA and the private login address were OFF and /wp-login.php answered again. 1.139.0 loads both again (the class files were never changed). After installing, check signed-out that /wp-login.php and /wp-admin/ return 404 and the private address shows the login form.
+- New `includes/class-nura-account-login.php` (NURAX_Account_Login):
+  1. Sign-in: wrong e-mail, wrong username and wrong password all show one message ("The e-mail, username or password is not right..." + reset link). `authenticate` priority 99; original error codes kept so Login Guard lockouts count as before; lockout and bot-trap messages untouched. Off: `nurax_generic_login_errors`.
+  2. Lost password: an unknown e-mail/username gets the same "reset link sent" screen as a real one (My Account: `?reset-link-sent=true`; core: `checkemail=confirm`) and nothing is sent. Runs on `lostpassword_post` priority 20, after the Login Guard rate limit and bot trap. Off: `nurax_quiet_lost_password`.
+  3. Changing the password in Account details signs out every other device (keeps the session WordPress re-issues for the device used, captured from `set_logged_in_cookie`). Off: `nurax_logout_others_on_password_change`.
+  4. "Protected sign-in" note under the My Account login form (logged-out only, account page only) with a shared-device reminder about Remember me. Off: `nurax_login_safety_note`.
+- `class-nura-account.php`: turning OFF two-step verification now needs the current password (5 wrong tries per hour, then wait) and e-mails the customer a confirmation. Turning it on is unchanged.
+- `assets/css/nura-account.css`: styles for the note and the password field.
+- Not changed (accepted risk): registration still says an e-mail is already registered (WooCommerce default; registration is limited to 3/h/IP).
+- Tests: php -l (PHP 8.3.14) on every changed file. To test live after install: wrong password and unknown e-mail show the same message; 5 wrong tries lock; lost password with an unknown e-mail shows "sent"; customer with two-step on gets the code; turning two-step off asks for the password; staff sign-in asks for the authenticator code.
 
 ## UPDATE 2026-12-08 - nura-experience 1.137.0: bundle links no longer crawlable (Search Console 5xx fix)
 

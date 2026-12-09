@@ -252,7 +252,11 @@ class NURAX_Account {
 			<section class="na-card">
 				<header><h3><?php esc_html_e( 'Two-step verification', 'nura-experience' ); ?></h3><span class="na-badge <?php echo $twofa ? 'na-badge--completed' : ''; ?>"><?php echo $twofa ? esc_html__( 'On', 'nura-experience' ) : esc_html__( 'Off', 'nura-experience' ); ?></span></header>
 				<p><?php echo esc_html( sprintf( __( 'When you sign in, we e-mail a 6-digit code to %s. Even if someone learns your password, they cannot get in without it.', 'nura-experience' ), self::mask_email( $u->user_email ) ) ); ?></p>
-				<?php $this->form( 'toggle_2fa', $twofa ? __( 'Turn off', 'nura-experience' ) : __( 'Turn on two-step verification', 'nura-experience' ), $twofa ? 'na-btn--ghost' : '' ); ?>
+				<?php
+				// 1.139.0: turning it OFF needs the current password, so a borrowed or stolen session cannot remove it.
+				$pw_field = $twofa ? '<label class="na-pw"><span>' . esc_html__( 'Enter your password to turn it off', 'nura-experience' ) . '</span><input type="password" name="nura_pw" class="na-input" autocomplete="current-password" required></label>' : '';
+				$this->form( 'toggle_2fa', $twofa ? __( 'Turn off', 'nura-experience' ) : __( 'Turn on two-step verification', 'nura-experience' ), $twofa ? 'na-btn--ghost' : '', $pw_field );
+				?>
 			</section>
 
 			<section class="na-card">

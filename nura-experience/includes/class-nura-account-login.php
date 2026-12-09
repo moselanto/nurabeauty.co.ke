@@ -154,7 +154,7 @@ class NURAX_Account_Login {
 			return;
 		}
 		echo '<p class="na-login-safe"><span class="na-login-safe__ico" aria-hidden="true"></span><span>'
-			. esc_html__( 'Protected sign-in: encrypted connection, automatic lock after repeated wrong passwords, and an optional e-mailed code (two-step verification) under Login & security. On a shared phone or computer, leave "Remember me" unticked.', 'nura-experience' )
+			. esc_html__( 'Protected sign-in: encrypted connection, automatic lock after repeated wrong passwords, sign-in by e-mailed code, and optional two-step verification under Login & security. On a shared phone or computer, leave "Remember me" unticked.', 'nura-experience' )
 			. '</span></p>';
 	}
 }

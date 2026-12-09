@@ -2,6 +2,15 @@
 
 Last updated: 9 Dec 2026. Read this with [AGENTS.md](AGENTS.md) before changing anything, so finished work is not redone.
 
+## UPDATE 2026-12-09 (evening) - nura-experience 1.140.0: "Email me a sign-in code" on /my-account/
+
+- New `includes/class-nura-code-login.php` (NURAX_Code_Login). Under the My Account login form: "Email me a sign-in code" -> `/my-account/?nura_code_login=1` (enter e-mail) -> `/my-account/?nura_code=TOKEN` (enter the 6-digit code) -> signed in to My Account.
+- Security: same "check your e-mail" screen for known and unknown e-mails (only real customer accounts get a code); administrators, shop managers, anyone with edit_posts and Two Factor plugin users never get a code; code hashed, 10-minute expiry, 5 tries per code, 10 wrong codes per account per hour pauses code sign-in for an hour; code screen bound to the requesting browser (httponly cookie `nura_lc`, hash stored with the code); 5 requests per connection per hour, 3 per e-mail per 15 minutes, 45 s between codes; Login Guard IP lockout respected; honeypot + fill-time trap + nonces; no-cache + DONOTCACHEPAGE.
+- Success fires `wp_login` (history, new-device alert, cart merge) with `$GLOBALS['nura_2fa_passed']` set, because the e-mailed code already proves inbox access. "Keep me signed in" is optional, unticked by default.
+- Off: `define( 'NURAX_CODE_LOGIN_OFF', true );` or `add_filter( 'nurax_code_login', '__return_false' );`. Limits: filters `nurax_code_login_ip_max`, `nurax_code_login_email_max`, `nurax_code_login_user_fail_max`, `nurax_code_login_user`.
+- Safety note under the login form now mentions code sign-in. Styles in `assets/css/nura-account.css`.
+- Tests: php -l (PHP 8.3.14). Live checks after install: link shows under the login form (private window); a customer e-mail gets a code and signs in; a made-up e-mail shows the same screen and nothing arrives; the staff e-mail gets no code; a wrong code 5 times asks for a new code; opening the code link in another browser says expired.
+
 ## UPDATE 2026-12-09 - nura-experience 1.139.0: secure customer sign-in on /my-account/ + restored staff 2FA
 
 - **Regression fixed.** The 8 Dec commit (1.137.0, bundle-link fix) was made from an older copy of `nura-experience.php`: it set the version back from 1.138.0 to 1.137.0 and dropped the `require_once` lines for `class-nura-staff-login.php` (authenticator app for admins/shop managers + private staff login address) and `class-nura-gtag-once.php`. If that zip was installed, staff 2FA and the private login address were OFF and /wp-login.php answered again. 1.139.0 loads both again (the class files were never changed). After installing, check signed-out that /wp-login.php and /wp-admin/ return 404 and the private address shows the login form.

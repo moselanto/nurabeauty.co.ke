@@ -3,7 +3,7 @@
  * Plugin Name:       NURA Experience
  * Plugin URI:        https://nurabeauty.co.ke
  * Description:       NURA's exclusive features: AI Wig Finder, Virtual Try-On, and The NURA Circle luxury client portal (order history, care schedule, warranty certificates, maintenance reminders, loyalty points, VIP membership), plus the NURA catalogue architecture, a catalogue-driven mega menu, mobile bottom navigation, a faceted shop experience and an upgraded product page. Requires WooCommerce.
- * Version:           1.139.0
+ * Version:           1.140.0
  * Author:            NURA - The House of Radiant Confidence
  * License:           GPL-2.0-or-later
  * Text Domain:       nura-experience
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'NURAX_VERSION', '1.139.0' );
+define( 'NURAX_VERSION', '1.140.0' );
 
 /*
  * Virtual Try-On is switched OFF for the Kenyan market (v1.42.0). The code stays in
@@ -107,6 +107,7 @@ require_once NURAX_DIR . 'includes/class-nura-security.php';
 require_once NURAX_DIR . 'includes/class-nura-login-guard.php';
 require_once NURAX_DIR . 'includes/class-nura-staff-login.php'; // 1.137.0 authenticator app for staff + private login address (restored 1.139.0).
 require_once NURAX_DIR . 'includes/class-nura-account-login.php'; // 1.139.0 safer customer sign-in on My Account.
+require_once NURAX_DIR . 'includes/class-nura-code-login.php'; // 1.140.0 "Email me a sign-in code" on My Account.
 require_once NURAX_DIR . 'includes/class-nura-hardening.php';
 require_once NURAX_DIR . 'includes/class-nura-load.php';
 require_once NURAX_DIR . 'includes/class-nura-perf.php';
@@ -148,6 +149,7 @@ function nurax_init() {
 	if ( class_exists( 'WooCommerce' ) ) {
 		new NURAX_Account(); // v1.63.0 premium, secure My Account.
 		new NURAX_Account_Login(); // v1.139.0 no account fishing, password change signs out other devices.
+		new NURAX_Code_Login(); // v1.140.0 sign in with an e-mailed 6-digit code (customers only).
 	}
 	// new NURAX_Variation_Swatches(); // Retired: the theme now renders + drives variation swatches.
 	new NURAX_Care_Reminders();

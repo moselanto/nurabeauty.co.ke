@@ -78,6 +78,10 @@ Verified with no change needed: all 60+ staff handlers (nonce + capability), POS
 | 22 | Low | Two-step verification could be turned off by anyone holding a signed-in session. | Current password required, 5 tries per hour, e-mail confirmation to the customer. |
 | 23 | Low | Changing the password left other signed-in devices active. | Other sessions destroyed on password change. |
 
+## 4c. Changes 9 December 2026 evening (plugin 1.140.0)
+
+- New customer sign-in by e-mailed code (`class-nura-code-login.php`): no account fishing (same screen for every e-mail), customers only (never staff or Two Factor users), hashed 10-minute codes, 5 tries per code, 10 wrong per account per hour, browser-bound code screen, per-connection and per-e-mail request limits, Login Guard lockout respected, bot traps, nonces, no-cache.
+
 ## 5. Accepted risks
 
 - Registration still says when an e-mail is already registered (WooCommerce default). Registration is limited to 3 per hour per IP.

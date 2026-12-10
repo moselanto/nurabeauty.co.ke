@@ -1,12 +1,12 @@
 # NURA Beauty - project status and next steps
 
-Last updated: 28 Nov 2026 by Town assistant (Ray). Read this first, then `HANDOVER.md` (version table, release rows, session log) and `README.md`.
+Last updated: 10 Dec 2026 by Town assistant (Nestor). Read this first, then `HANDOVER.md` (version table, release rows, session log) and `README.md`.
 
 ## Live versions
 | Component | Version | Notes |
 |---|---|---|
 | Theme `nura-beauty/` (parent) | **1.161.50** (28 Nov; GA4 Google tag loads immediately, only the Ads AW- loader stays delayed; commit eaf05cb) | Child theme `nura-beauty-child` is the active theme. Always upload the parent with "Replace current with uploaded". |
-| Plugin `nura-experience/` | **1.138.0** (live since 28 Nov ~14:20 EAT; M-Pesa statement counts charges across hand-entered vouchers, commit 677cafc) | NURA Desk back office, WhatsApp orders, AI stylist, bookings, accounts/P&L, M-Pesa statement, Stock, staff sign-in (authenticator app + private login address, 1.137.0). |
+| Plugin `nura-experience/` | **1.141.0** (live since 10 Dec; "Cash deposited to the till" category, commit a18faa3). 1.139.0 secure My Account sign-in + restored staff 2FA (9 Dec), 1.140.0 e-mailed sign-in code (9 Dec) | NURA Desk back office, WhatsApp orders, AI stylist, bookings, accounts/P&L, M-Pesa statement, Stock, staff sign-in (authenticator app + private login address), customer sign-in hardening. |
 
 ## How a release is done (the working method)
 1. Edit in the repo, run `php -l` on every changed file.
@@ -33,6 +33,10 @@ Last updated: 28 Nov 2026 by Town assistant (Ray). Read this first, then `HANDOV
 - Categories: `human-hair-wigs` = Pure Human Wigs, `human-hair-blend-wigs` = Semi Human Wigs, `human-blend-wigs` = Human Blend Wigs (Bob Wavy), High Fibre = only 274. Slugs never change.
 - Care products returns: unopened, original packaging, within 48 hours; opened care products can't be returned (hygiene).
 - Product slugs never change on renames (Rank Math follows titles). Old supplier names live in `nura_pai_alt_names()` (schema alternateName, llms.txt).
+
+## Done (9-10 Dec 2026)
+- **Security (plugin 1.139.0-1.140.0):** the 8 Dec commit had dropped the staff sign-in module from the loader; restored. My Account: one generic login error, silent lost-password answer, password needed to turn off two-step, other devices signed out on password change, "Email me a sign-in code" for customers. All checked live. Staff login address: see NURA Desk > Settings > Staff sign-in (not in this repo); /nurastaff/ was retired 28 Nov.
+- **Books 1-10 Dec:** orders #2642-#2660 and vouchers PV-0053 (corrected), PV-0064-PV-0094, RV-0001 entered and checked against the till statement (1 Nov-9 Dec). Plugin 1.141.0 adds "Cash deposited to the till". Full detail and open lines: docs/operations-log-2026-12.md.
 
 ## Done (27-28 Nov 2026)
 - **Staff sign-in (plugin 1.137.0-1.137.1):** authenticator app required for administrators and shop managers; private login address. 28 Nov: address changed from /nurastaff/ to a random one (kept out of this public repo; owner has it, e-mailed to admin_email). Old address, /wp-login.php and /wp-admin/ return 404 signed-out. Only staff account: `moses` (admin), app set up; no shop managers yet. Emergency switches: `NURAX_LOGIN_SLUG_OFF`, `NURAX_STAFF_2FA_OFF` in wp-config.php.
@@ -76,6 +80,7 @@ Last updated: 28 Nov 2026 by Town assistant (Ray). Read this first, then `HANDOV
 - Theme 1.161.21: a visible message under the date field (`[data-nb-closed-msg]`) shows "We are closed on Sundays. Please pick another day." (or the matching day) for any unticked day, and hides again when an open day is picked. It no longer depends on the browser pop-up.
 
 ## Pending - owner input needed
+0. **Till statement lines still unclassified (Dec books):** 11 money-in lines (3 small owner top-ups, Weddy Gituma 300, Co-op/Joy Mutheu Kingoo 900, Jacinta Mwangi 400, Carizone Omondi 5,000, Terry Ngugi 5,500, Hadassah Ngaii 4,500, Ochieng' Atieno 1,000, Nancy Kungu 500), 3 money-out lines (owner settlement 400 on 11 Nov, Leonora Makena 700 on 23 Nov and 530 on 2 Dec), and order #2573 (how the 2,500 closure was paid). Owner will answer one by one. Table: docs/operations-log-2026-12.md section 3.
 0. **Order #2585** (26 Nov, KSh 1,000 cash installation, no name, entered 10:25 am): not a duplicate of #2609/#2610 on the records (M-Pesa 26 Nov receipts = exactly the five M-Pesa orders), but staff should confirm it was a real cash sale.
 0. **Cart page**: switch to the classic cart shortcode to drop the React/block stack (mobile PSI 76)? Owner decision.
 0. **Referral programme** branch `referral-programme` unreleased: needs three owner decisions and a version above 1.138.0.

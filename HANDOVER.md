@@ -2,6 +2,15 @@
 
 Last updated: 10 Dec 2026. Read this with [AGENTS.md](AGENTS.md) before changing anything, so finished work is not redone.
 
+## UPDATE 2026-12-10 18:15 EAT - where we are (read this first)
+
+- **Live versions:** plugin `nura-experience` **1.141.0** (installed by the owner 10 Dec). Theme unchanged at 1.161.50. Releases this week: 1.139.0 (secure My Account sign-in + restored staff 2FA/private login address that the 8 Dec commit had dropped), 1.140.0 ("Email me a sign-in code"), 1.141.0 ("Cash deposited to the till" category). Details in the entries below.
+- **Sign-in checked live:** /wp-login.php and /wp-admin/ return 404 signed-out; the "Email me a sign-in code" button and `/my-account/?nura_code_login=1` work; staff sign-in with password + authenticator code works (via /my-account/ too).
+- **Staff login address:** /nurastaff/ was retired on 28 Nov; the current random address is shown in NURA Desk > Settings > Staff sign-in (stored in option `nurax_login_slug`). Do NOT write it in this public repo. The owner was given it again on 10 Dec. /my-account/ also works for staff.
+- **Books 1-10 Dec:** orders #2642-#2660 and vouchers PV-0053 (corrected), PV-0064 to PV-0094 and RV-0001 are entered and checked against the till statement. Full tables, what is still unmatched and the owner questions still open: [docs/operations-log-2026-12.md](docs/operations-log-2026-12.md). The owner said he will go through the open lines one by one - do not guess them.
+- **Rules learned this session:** money paid to the shop M-Pesa *number* (not the till) never appears on the till statement - note it on the order/voucher instead. Till payouts to the owner's own phones (254794..., 0714..., 254703...) are usually the owner paying suppliers or costs on the shop's behalf - ask what each was for. Cash paid into the till = "Cash deposited to the till" (not income). Split payments that cover several orders are noted on the orders; the statement checker will still flag them - do not book them twice.
+- **Known gaps / next code work:** (1) order screen cannot add custom/sourced items with a buying price, so custom wigs go in as fee lines without stock or cost; (2) no "Loans to staff/owner" category (PV-0088 sits in Staff float); (3) the M-Pesa statement checker cannot match one code across several orders or several codes on one order.
+
 ## UPDATE 2026-12-10 - nura-experience 1.141.0: "Cash deposited to the till" category
 
 - `class-nura-desk-accounts.php`: new category `cash_deposit` ("Cash deposited to the till") in a new group `transfer` ("Money moved between the shop's own accounts (not in profit)"). Counted as money in (`is_in`), so it gets an RV number and shows with "+". Journal: Dr the account it was paid into (M-Pesa till 1020 / bank 1030; Paid by Cash is treated as the till), Cr 1010 Cash on hand. No cash-flow line (both sides are cash), not in revenue, costs or profit.

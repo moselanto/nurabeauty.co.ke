@@ -688,7 +688,7 @@ class NURAX_Mpesa_Recon {
 			} else {
 				self::insert_voucher( $to, array( array( 'category' => 'fees', 'description' => 'M-Pesa charges ' . date_i18n( 'j M', strtotime( $from ) ) . ' to ' . date_i18n( 'j M Y', strtotime( $to ) ) . ' (per statement)', 'amount' => $total ) ), 'mpesa', self::charge_ref( $from, $to ), 'Safaricom', 'Recorded from the M-Pesa statement.' );
 			}
-		} elseif ( $row && in_array( $do, array( 'expense', 'income', 'float_back' ), true ) ) {
+		} elseif ( $row && in_array( $do, array( 'expense', 'income', 'float_back', 'cash_deposit' ), true ) ) {
 			if ( self::ledger_by_ref( $row['receipt'] ) || ( 'expense' !== $do && self::order_by_code( $row['receipt'] ) ) ) {
 				$msg = 'refused';
 				$err = $row['receipt'] . ' is already in the books.';
@@ -863,7 +863,7 @@ class NURAX_Mpesa_Recon {
 					}
 					echo self::act_btn( 'expense', $r['receipt'], 'Record expense', 'nd-btn--primary nd-btn--sm', '<select name="category">' . $opt . '</select> <input type="text" name="description" placeholder="What was it for?" maxlength="190"> ' ); // phpcs:ignore WordPress.Security.EscapeOutput
 				} else {
-					echo '<div>' . self::act_btn( 'income', $r['receipt'], 'Record as other income', 'nd-btn--ghost nd-btn--sm', '<input type="text" name="description" placeholder="What was it for?" maxlength="190"> ' ) . ' ' . self::act_btn( 'float_back', $r['receipt'], 'Staff float returned', 'nd-btn--ghost nd-btn--sm' ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput
+					echo '<div>' . self::act_btn( 'income', $r['receipt'], 'Record as other income', 'nd-btn--ghost nd-btn--sm', '<input type="text" name="description" placeholder="What was it for?" maxlength="190"> ' ) . ' ' . self::act_btn( 'float_back', $r['receipt'], 'Staff float returned', 'nd-btn--ghost nd-btn--sm' ) . ' ' . self::act_btn( 'cash_deposit', $r['receipt'], 'Cash deposited to till', 'nd-btn--ghost nd-btn--sm' ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput
 					echo '<small>A sale? <a href="' . esc_url( admin_url( 'admin.php?page=wc-orders&action=new' ) ) . '">Add the order</a> with this code in Transaction ID, then check the statement again.</small>';
 				}
 			}

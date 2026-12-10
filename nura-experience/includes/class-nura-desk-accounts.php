@@ -135,7 +135,7 @@ class NURAX_Desk_Accounts {
 	}
 
 	public static function is_in( $cat ) {
-		return 'income' === self::group_of( $cat ) || 'capital' === $cat || 'float_back' === $cat;
+		return 'income' === self::group_of( $cat ) || 'capital' === $cat || 'float_back' === $cat || 'cash_deposit' === $cat;
 	}
 
 	public static function next_txn( $in ) {
@@ -266,6 +266,8 @@ class NURAX_Desk_Accounts {
 			'equipment'  => array( 'Furniture & equipment', 'asset', 'Chairs, mirrors, wig heads, POS phone, steamers - kept for years.' ),
 			'float'      => array( 'Staff float given (money sent to staff to spend)', 'float', 'Money sent to staff to spend for the shop. Record what they spend with payment method Staff float and the same payee. Not a cost.' ),
 			'float_back' => array( 'Staff float returned to the shop', 'float', 'Unspent float money a staff member sends back.' ),
+			// 1.141.0: shop cash paid into the till or bank - money moving between the shop's own accounts.
+			'cash_deposit' => array( 'Cash deposited to the till', 'transfer', 'Shop cash paid into the M-Pesa till (Paid by: M-Pesa) or the bank (Paid by: Bank transfer). Moves money from cash on hand - not income, not a cost.' ),
 			'capital'    => array( 'Owner capital in', 'owner', 'Money the owner puts into the business.' ),
 			'drawings'   => array( 'Owner drawings out', 'owner', 'Money the owner takes out for personal use.' ),
 		) );
@@ -282,6 +284,7 @@ class NURAX_Desk_Accounts {
 			'asset'  => 'Assets & refundable deposits (not in profit)',
 			'owner'  => 'Owner capital & drawings (not in profit)',
 			'float'  => 'Staff float (not in profit)',
+			'transfer' => 'Money moved between the shop\'s own accounts (not in profit)',
 		);
 	}
 
@@ -1129,6 +1132,10 @@ class NURAX_Desk_Accounts {
 					$lines = 'float_back' === $e->category
 						? array( array( $cash, $amt, 0, 'Staff float returned' ), array( 1250, 0, $amt ) )
 						: array( array( 1250, $amt, 0 ), array( $cash, 0, $amt, 'Staff float given' ) );
+					break;
+				case 'transfer':
+					// 1.141.0: cash deposited to the till/bank: into the account it was paid into, out of cash on hand. Not a cash-flow line (both sides are cash).
+					$lines = array( array( 1010 === $cash ? 1020 : $cash, $amt, 0 ), array( 1010, 0, $amt ) );
 					break;
 				case 'owner':
 					$lines = 'capital' === $e->category

@@ -1,6 +1,14 @@
 # HANDOVER.md - current state for the next developer / AI agent
 
-Last updated: 9 Dec 2026. Read this with [AGENTS.md](AGENTS.md) before changing anything, so finished work is not redone.
+Last updated: 10 Dec 2026. Read this with [AGENTS.md](AGENTS.md) before changing anything, so finished work is not redone.
+
+## UPDATE 2026-12-10 - nura-experience 1.141.0: "Cash deposited to the till" category
+
+- `class-nura-desk-accounts.php`: new category `cash_deposit` ("Cash deposited to the till") in a new group `transfer` ("Money moved between the shop's own accounts (not in profit)"). Counted as money in (`is_in`), so it gets an RV number and shows with "+". Journal: Dr the account it was paid into (M-Pesa till 1020 / bank 1030; Paid by Cash is treated as the till), Cr 1010 Cash on hand. No cash-flow line (both sides are cash), not in revenue, costs or profit.
+- `class-nura-mpesa-recon.php`: money-in lines on Accounts > M-Pesa statement get a third button, "Cash deposited to till", next to "Record as other income" and "Staff float returned".
+- First use: UL6B457EUX, 3,000, 6 Dec 2026, Leonora Makena paying shop cash from the 4x4 colour 33 sale (5 Dec) back into the till.
+- Same day: PV-0053 (rider for order #2597, Raphael Mwangangi) is the till payment UKL5Q3TP2H, 730 on 21 Nov (700 delivery + 30 added to cover sending), not UKN5Q435QW (700 on 23 Nov to Leonora Makena), which still needs classifying.
+- Tests: php -l (PHP 8.3.14).
 
 ## UPDATE 2026-12-09 (evening) - nura-experience 1.140.0: "Email me a sign-in code" on /my-account/
 

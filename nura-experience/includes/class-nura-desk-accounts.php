@@ -47,6 +47,7 @@ class NURAX_Desk_Accounts {
 		add_action( 'admin_post_nurax_acc_sale', array( __CLASS__, 'h_sale' ) );
 		add_action( 'admin_init', array( __CLASS__, 'fix_1452_orders' ) ); // 1.145.2 one-time.
 		add_action( 'admin_init', array( __CLASS__, 'fix_1453_books' ), 20 ); // 1.145.3 one-time, after the 1.145.2 order switch.
+		add_action( 'admin_init', array( __CLASS__, 'fix_1454_sales' ), 30 ); // 1.145.4 one-time backdated till sales (runs only once products are filled in).
 		add_action( 'woocommerce_order_status_changed', array( __CLASS__, 'bust' ) );
 		add_action( 'woocommerce_order_refunded', array( __CLASS__, 'bust' ) );
 		add_action( 'woocommerce_update_product', array( __CLASS__, 'bust' ) );
@@ -1665,7 +1666,7 @@ class NURAX_Desk_Accounts {
 	/** 1.145.3: show what the one-time fixes did, on the Accounts page (owner only). */
 	public static function fix_logs_notice() {
 		$out = '';
-		foreach ( array( 'nurax_fix_1452_orders' => '21 website orders moved to the M-Pesa till (1.145.2)', 'nurax_fix_1453_books' => 'Till reconciliation entries (1.145.3)' ) as $opt => $title ) {
+		foreach ( array( 'nurax_fix_1452_orders' => '21 website orders moved to the M-Pesa till (1.145.2)', 'nurax_fix_1453_books' => 'Till reconciliation entries (1.145.3)', 'nurax_fix_1454_sales' => 'Six till sales entered after the day (1.145.4)' ) as $opt => $title ) {
 			$v = get_option( $opt );
 			if ( is_array( $v ) && ! empty( $v['log'] ) ) {
 				$out .= '<details style="margin:4px 0"><summary><strong>' . esc_html( $title ) . '</strong> - ' . esc_html( $v['at'] ) . ' (' . count( $v['log'] ) . ' line(s))</summary><ul style="margin:6px 0 6px 18px;list-style:disc">';
@@ -1678,6 +1679,96 @@ class NURAX_Desk_Accounts {
 		if ( $out ) {
 			echo '<div class="na-alert" style="background:#FBF6EA;border-color:#e9dcc0">' . $out . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput
 		}
+	}
+
+	/**
+	 * 1.145.4 one-time: six till receipts on the M-Pesa statement that were sales never entered (owner, 13 Dec 2026).
+	 * Created as NURA Desk till sales (walk-in, M-Pesa) with their real date/time and M-Pesa code, completed, so stock,
+	 * buying price, Sales register and the till all follow the normal sale path. Runs once, only when every sale has its
+	 * product(s) filled in below; a code already used on another sale is skipped. Log: option nurax_fix_1454_sales.
+	 * items: array( array( product or variation ID, qty, unit price ) ) - prices must add up to the amount received.
+	 */
+	public static function fix_1454_sales_list() {
+		return array(
+			array( 'code' => 'UKKTQ8J93N', 'at' => '2026-11-20 19:48:50', 'name' => 'Joy Mutheu', 'amount' => 900, 'items' => array() ),
+			array( 'code' => 'UL1D54DNHU', 'at' => '2026-12-01 15:18:48', 'name' => 'Jacinta Mwangi', 'amount' => 400, 'items' => array() ),
+			array( 'code' => 'UL1JU3WRY2', 'at' => '2026-12-01 18:44:32', 'name' => 'Carizone Omondi', 'amount' => 5000, 'items' => array() ),
+			array( 'code' => 'UL1J43XQDQ', 'at' => '2026-12-01 19:35:33', 'name' => 'Terry Ngugi', 'amount' => 5500, 'items' => array() ),
+			array( 'code' => 'UL1R53XC1L', 'at' => '2026-12-01 19:52:14', 'name' => 'Hadassah Ngaii', 'amount' => 4500, 'items' => array() ),
+			array( 'code' => 'UL5GY4MTA5', 'at' => '2026-12-05 21:28:00', 'name' => 'Nancy Kungu', 'amount' => 500, 'items' => array() ),
+		);
+	}
+
+	public static function fix_1454_sales() {
+		if ( get_option( 'nurax_fix_1454_sales' ) || ! current_user_can( 'manage_options' ) || ! function_exists( 'wc_create_order' ) ) {
+			return;
+		}
+		$list = self::fix_1454_sales_list();
+		foreach ( $list as $x ) {
+			$sum = 0;
+			foreach ( $x['items'] as $it ) {
+				$sum += (float) $it[1] * (float) $it[2];
+			}
+			if ( empty( $x['items'] ) || abs( $sum - (float) $x['amount'] ) > 0.5 ) {
+				return; // Not ready: products not filled in, or prices do not add up to the amount received.
+			}
+		}
+		$log = array();
+		$tz  = wp_timezone();
+		foreach ( $list as $x ) {
+			$used = class_exists( 'NURAX_Desk' ) ? NURAX_Desk::ref_used( $x['code'] ) : '';
+			if ( '' !== $used ) {
+				$log[] = $x['code'] . ' ' . $x['name'] . ': already on ' . $used . ' - skipped';
+				continue;
+			}
+			try {
+				$order = wc_create_order( array( 'customer_id' => 0, 'created_via' => 'nura_pos' ) );
+				if ( is_wp_error( $order ) ) {
+					throw new Exception( $order->get_error_message() );
+				}
+				$names = array();
+				foreach ( $x['items'] as $it ) {
+					$p = wc_get_product( (int) $it[0] );
+					if ( ! $p ) {
+						throw new Exception( 'product ' . (int) $it[0] . ' not found' );
+					}
+					$order->add_product( $p, (int) $it[1], array( 'subtotal' => (float) $it[2] * (int) $it[1], 'total' => (float) $it[2] * (int) $it[1] ) );
+					$names[] = $p->get_name() . ( (int) $it[1] > 1 ? ' x ' . (int) $it[1] : '' );
+				}
+				$parts = explode( ' ', $x['name'], 2 );
+				$order->set_billing_first_name( $parts[0] );
+				$order->set_billing_last_name( isset( $parts[1] ) ? $parts[1] : '' );
+				$order->set_billing_country( 'KE' );
+				$order->set_payment_method( 'nura_pos_mpesa' );
+				$order->set_payment_method_title( 'M-Pesa' );
+				$order->update_meta_data( '_nura_channel', 'walk-in' );
+				$order->update_meta_data( '_nura_cashier', get_current_user_id() );
+				$order->update_meta_data( '_nura_pay_ref', $x['code'] );
+				$order->set_transaction_id( $x['code'] );
+				$order->update_meta_data( '_nura_paid_method', 'mpesa' );
+				$order->update_meta_data( '_nura_paid_on', substr( $x['at'], 0, 10 ) );
+				$order->update_meta_data( '_nura_backdated', '1.145.4' );
+				$when = new DateTime( $x['at'], $tz );
+				$order->set_date_created( $when->getTimestamp() );
+				$order->calculate_totals( false );
+				$order->set_date_paid( $when->getTimestamp() );
+				$order->set_status( 'completed', 'Sale entered after the day (till reconciliation 13 Dec 2026): ' . $x['code'] . ' on the M-Pesa statement ' . $when->format( 'j M Y, H:i' ) . ', from ' . $x['name'] . '.' );
+				$order->save();
+				$order->set_date_paid( $when->getTimestamp() );
+				$order->save();
+				if ( class_exists( 'NURAX_Desk_Source' ) ) {
+					NURAX_Desk_Source::record_order( $order );
+				}
+				$log[] = $x['code'] . ' ' . $x['name'] . ': sale #' . $order->get_order_number() . ' ' . $when->format( 'j M' ) . ' - ' . implode( ', ', $names ) . ' - ' . NURAX_Desk::money( $order->get_total() );
+			} catch ( \Throwable $e ) {
+				$log[] = $x['code'] . ' ' . $x['name'] . ': not added - ' . $e->getMessage();
+			}
+		}
+		if ( class_exists( 'NURAX_Desk' ) ) {
+			NURAX_Desk::bust();
+		}
+		self::bust();
+		update_option( 'nurax_fix_1454_sales', array( 'at' => current_time( 'mysql' ), 'log' => $log ), false );
 	}
 
 	public static function fix_1452_orders() {

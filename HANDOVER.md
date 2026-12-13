@@ -2,6 +2,16 @@
 
 Last updated: 13 Dec 2026. Read this with [AGENTS.md](AGENTS.md) before changing anything, so finished work is not redone.
 
+## UPDATE 2026-12-13 (2 pm) - nura-experience 1.144.0: Wig Installation booked and paid online + service images
+
+- New `includes/class-nura-install-booking.php` (NURAX_Install_Booking), loaded after mpesa-recon. Applies to the product with slug `wig-installation` (ID 2575; more via filter `nurax_install_product_ids`). Off: `add_filter( 'nurax_install_booking', '__return_false' );`.
+- Product page: date (today to +60 days) + time select filled from new public REST `GET /wp-json/nurax/v1/install-times?date=` (same open days, slots and capacity as NURA Desk > Bookings via `NURAX_Desk_Appts::slots()` / `is_full()`; times before "Early booking before" excluded; same-day slots need 60 minutes' notice). Required booking-terms checkbox. Button text "Book and pay". Sold individually (one install per line).
+- Checks: slot re-checked on add to bag and at checkout (`woocommerce_check_cart_items`); line meta `_nura_install_date`, `_nura_install_time`, `_nura_install_terms` + visible "Installation" line.
+- Booking: on order placed (classic + Store API checkout) a studio booking (service installation, status request, source website, price = line total, note with order number) is inserted into `nurax_appts`; item meta `_nura_appt_id`, order meta `_nura_appt` (shows on the booking via `orders_for_appt`). On payment (payment_complete / processing / completed) it becomes Confirmed with deposit = amount paid, deposit_status verified, ref = M-Pesa/transaction ID or "Order #N". Pay on delivery (cod) only confirms when the order is Completed. Cancelled/failed/refunded order -> booking cancelled. Order notes at each step.
+- One-time setup on first wp-admin load by an admin (option `nurax_svc_media_1144`, log stored in it): NURA-branded images from `assets/img/wig-installation-nura.jpg` and `assets/img/wig-cap-nura.jpg` (owner chose branded images for now, icon/text, no invented people) set as product images only if the product has none; Wig Cap -> category Wig Care (`wig-care`); Wig Installation -> new category Studio Services (`studio-services`), replacing Uncategorized. To re-run, delete the option.
+- Tests: php -l (PHP 8.3.14). Live checks after install: product page shows the picker; Sunday shows "closed"; a test order with M-Pesa/Paystack creates a Confirmed booking; cancel the test order and the booking cancels.
+- Next: (3) Accounts page + all Excel downloads redesigned; (4) till quick tiles for services.
+
 ## UPDATE 2026-12-13 (afternoon) - nura-experience 1.143.0: sourced costs in profit + "Receive new stock"
 
 - Owner request (13 Dec): make the system easy - sales, installations, sourced items with buying and selling price, adding new stock; then professional Accounts and Excel workbooks; photos for Wig Installation (2575) and Wig Cap (2574); installation bookable online. Owner choices: **till and stock first**; installation sold online at the **full KSh 1,000 with date and time picked on the product page**; **clean NURA-branded product images for now** (icon/text style, no invented people), real photos later.

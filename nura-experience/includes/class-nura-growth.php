@@ -103,7 +103,7 @@ class NURAX_Growth {
 				continue;
 			}
 			$seen[ $pid ] = 1;
-			$links[]      = array( get_the_title( $pid ), add_query_arg( 'utm_source', 'completed_email', get_permalink( $pid ) ) . '#reviews' );
+			$links[]      = array( get_the_title( $pid ), add_query_arg( array( 'utm_source' => 'completed_email', 'utm_medium' => 'email', 'utm_campaign' => 'review_request' ), get_permalink( $pid ) ) /* 1.147.0: medium + campaign */ . '#reviews' );
 			if ( count( $links ) >= 3 ) {
 				break;
 			}

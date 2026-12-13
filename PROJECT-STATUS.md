@@ -6,7 +6,7 @@ Last updated: 13 Dec 2026, 6:40 pm by Town assistant (Nestor). **Next steps: [do
 | Component | Version | Notes |
 |---|---|---|
 | Theme `nura-beauty/` (parent) | **1.161.50** (28 Nov; GA4 Google tag loads immediately, only the Ads AW- loader stays delayed; commit eaf05cb) | Child theme `nura-beauty-child` is the active theme. Always upload the parent with "Replace current with uploaded". |
-| Plugin `nura-experience/` | **1.146.2** (live since 13 Dec). 1.145.x Accounts redesign, staff float, shop-number / owner's-money payment methods, till reconciliation entries; 1.146.0-1.146.2 Phase 1 search fixes (see docs/SEO-AUDIT-2026-12-13.md). Unreleased branch `release-1.145.4` (backdated till sales). | NURA Desk back office, WhatsApp orders, AI stylist, bookings, accounts/P&L, M-Pesa statement, Stock, staff sign-in, customer sign-in hardening. Books balance (13 Dec). |
+| Plugin `nura-experience/` | **1.146.2** (live since 13 Dec; **1.147.0** GA4 view_item / installation_booking / UTM clean-up built 13 Dec, to install). 1.145.x Accounts redesign, staff float, shop-number / owner's-money payment methods, till reconciliation entries; 1.146.0-1.146.2 Phase 1 search fixes (see docs/SEO-AUDIT-2026-12-13.md). Unreleased branch `release-1.145.4` (backdated till sales). | NURA Desk back office, WhatsApp orders, AI stylist, bookings, accounts/P&L, M-Pesa statement, Stock, staff sign-in, customer sign-in hardening. Books balance (13 Dec). |
 
 ## How a release is done (the working method)
 1. Edit in the repo, run `php -l` on every changed file.

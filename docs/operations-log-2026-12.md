@@ -87,3 +87,24 @@ Other open items:
 - Buying costs for custom-line orders (#2647 1,300 known; #2654 = PV-0080 23,300) are not in cost of sales.
 - A proper "Loans to staff / owner" category for PV-0088.
 - Last full statement check (Accounts > M-Pesa statement, 10 Dec 13:08): money in 172,433, 48 of 67 matched; money out 106,889, 24 of 27 matched; all charges booked. Re-upload the full statement after the answers above are entered - later uploads that day held only a few lines.
+
+
+## 13 Dec 2026 (4:55 pm) - entries made and status of the unmatched till lines
+
+| Code | Date | KSh | Entry | Status |
+|---|---|---:|---|---|
+| UK3FX10PPU | 3 Nov | 10 | RV-0009 Owner capital in | Booked |
+| UK4FX17H6T | 4 Nov | 100 | RV-0010 Owner capital in | Booked |
+| UKBFX208M4 | 11 Nov | 10 | RV-0011 Owner capital in | Booked |
+| UKB8I1RYK4 | 11 Nov | (400) | PV-0118 Owner drawings out | Booked |
+| UKJJR2TYLH | 19 Nov | 300 | RV-0012 Money received for someone else; PV-0060 300 -> Money passed on | Booked |
+| UKKTQ8J93N | 20 Nov | 900 | Till sale (1.145.4) | Waiting for product |
+| UL1D54DNHU | 1 Dec | 400 | Till sale (1.145.4) | Waiting for product |
+| UL1JU3WRY2 | 1 Dec | 5,000 | Till sale (1.145.4) | Waiting for product |
+| UL1J43XQDQ | 1 Dec | 5,500 | Till sale (1.145.4) | Waiting for product |
+| UL1R53XC1L | 1 Dec | 4,500 | Till sale (1.145.4) | Waiting for product |
+| UL5GY4MTA5 | 5 Dec | 500 | Till sale (1.145.4) | Waiting for product |
+| UKN5Q435QW | 23 Nov | (700) | Voucher, category to confirm with Leonora | Pending |
+| UL25Q58N45 | 2 Dec | (530) | Voucher, category to confirm with Leonora | Pending |
+
+Also: PV-0014 (Kanju Constructions 2,000) Paid by -> Owner's own money, so the bank account is 0. The shop number is at (150) until the shop number statement for 5-9 Dec shows the missing 150. Note: #3 Dec UL3OO41570 above is already booked on #2632 (code corrected by 1.145.3).

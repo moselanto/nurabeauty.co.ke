@@ -2,6 +2,16 @@
 
 Last updated: 13 Dec 2026. Read this with [AGENTS.md](AGENTS.md) before changing anything, so finished work is not redone.
 
+## UPDATE 2026-12-13 (4:55 pm) - live check after 1.145.3; owner entries in NURA Desk; till workbook; 1.145.4 prepared
+
+- Live (read-only check 4:50 pm): plugin **1.145.3** active. Both one-time logs on the Accounts page (1.145.2: 21 lines; 1.145.3: 70 lines, RV-0004 to RV-0008, PV-0113 to PV-0117, codes #2632/#2674 fixed).
+- Entered in NURA Desk by the owner's instruction (13 Dec): PV-0014 Kanju Constructions 2,000 Paid by Bank -> **Owner's own money**; **RV-0009** UK3FX10PPU 3 Nov 10, **RV-0010** UK4FX17H6T 4 Nov 100, **RV-0011** UKBFX208M4 11 Nov 10 (Owner capital in, M-Pesa); **PV-0118** UKB8I1RYK4 11 Nov 400 (Owner drawings out, M-Pesa); **RV-0012** UKJJR2TYLH 19 Nov 300 (Money received for someone else); **PV-0060** split: 300 Money passed on (Weddy's token to Leonorah) + 100 Salaries & wages (Nancy's token).
+- Money card (December, after the entries): total **55,259**; till **55,409**; cash 0; shop number **(150)**; bank **0**.
+- Accountant's book (December download, 4:50 pm), recomputed from the Journal sheet: 572 lines, debits = credits 749,954.52; assets 268,073.48 = liabilities 1,250 + equity 266,823.48; cash flow 55,258.98 = cash and equivalents. **Balanced.**
+- Workbook "NURA Till Reconciliation 1 Nov - 12 Dec 2026.xlsx" (Town Library, projects/nura-beauty; not in the repo because it holds customer payment data): books 55,388.98 + 17,220 - 1,630 = 70,978.98 = statement (formulas); progress block shows till now 55,408.98 (matches the Money card) and 8 items pending; second sheet clears bank to 0 and shop number to 0 with the 150 fix.
+- **1.145.4 prepared, NOT released** (branch `release-1.145.4`, commit 3be9bfd): `fix_1454_sales()` adds six till receipts as backdated walk-in M-Pesa till sales (UKKTQ8J93N 20 Nov 900; UL1D54DNHU, UL1JU3WRY2, UL1J43XQDQ, UL1R53XC1L 1 Dec 400 / 5,000 / 5,500 / 4,500; UL5GY4MTA5 5 Dec 500) with the statement date/time and code. It does nothing until each sale's products are filled in `fix_1454_sales_list()` and the prices add up. Waiting for the owner's product list; then bump version, test offline, merge, zip.
+- Still open: products for the six sales; Leonora UKN5Q435QW 700 (23 Nov) and UL25Q58N45 530 (2 Dec); shop number (150) - check the shop number statement 5-9 Dec; 21 December items (48 all-time, KSh 68,649 of sales) without a buying price; prepaid rent 44,000 "months not set yet"; SEO notice about the trashed product "wig-type-and-colour-to-confirm" (redirect); one plugin update pending, Contact Form 7 update needs a newer PHP; 17 low-stock products; 1 order awaiting processing.
+
 ## UPDATE 2026-12-13 (3:05 pm) - 1.145.2 checked live; nura-experience 1.145.3: till reconciliation entries applied once
 
 - 1.145.2 live check: all 21 orders carry the note "Books: paid by changed from Card/Cash to M-Pesa (till)"; Accounts > This month Money card: total (243,655), till (253,568), cash (2,550), bank 12,463 (bank 1030 (2,000) + Paystack 14,463). Matches the expected (253,568.02).

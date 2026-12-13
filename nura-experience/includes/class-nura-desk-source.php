@@ -31,6 +31,7 @@ class NURAX_Desk_Source {
 		add_action( 'admin_post_nurax_src_pay', array( __CLASS__, 'h_pay' ) );
 		add_action( 'admin_post_nurax_src_pay_all', array( __CLASS__, 'h_pay_all' ) );
 		add_action( 'admin_post_nurax_src_status', array( __CLASS__, 'h_status' ) );
+		add_action( 'admin_post_nurax_src_edit', array( __CLASS__, 'h_edit' ) );
 		// A sourced wig never came out of our own stock, so never count it off.
 		add_filter( 'woocommerce_order_item_quantity', array( __CLASS__, 'stock_qty' ), 20, 3 );
 	}
@@ -283,6 +284,37 @@ class NURAX_Desk_Source {
 	}
 
 	/** Move a line along: waiting -> arrived -> handed (or set a new date). */
+	/**
+	 * 1.142.0: correct the supplier (and phone) on a sourced line after the sale - name only,
+	 * the cost, paid state and order are untouched, so no cost is added twice.
+	 */
+	public static function h_edit() {
+		NURAX_Desk::guard( 'nurax_src_edit' );
+		if ( class_exists( 'NURAX_Staff' ) && ! NURAX_Staff::can( 'mark_paid' ) ) {
+			self::back( 'notfound' );
+		}
+		global $wpdb;
+		$row      = self::row( isset( $_POST['id'] ) ? absint( $_POST['id'] ) : 0 );
+		$supplier = isset( $_POST['supplier'] ) ? mb_substr( sanitize_text_field( wp_unslash( $_POST['supplier'] ) ), 0, 80 ) : '';
+		if ( ! $row || '' === $supplier ) {
+			self::back( 'notfound' );
+		}
+		$set = array( 'supplier' => $supplier );
+		if ( isset( $_POST['phone'] ) && '' !== trim( (string) wp_unslash( $_POST['phone'] ) ) ) {
+			$set['supplier_phone'] = NURAX_Desk::phone( sanitize_text_field( wp_unslash( $_POST['phone'] ) ) );
+		}
+		$wpdb->update( self::table(), $set, array( 'id' => (int) $row->id ) ); // phpcs:ignore WordPress.DB
+		$msg = 'Supplier for ' . $row->item . ' changed from ' . ( '' !== $row->supplier ? $row->supplier : '(none)' ) . ' to ' . $supplier;
+		$o   = wc_get_order( $row->order_id );
+		if ( $o ) {
+			$o->add_order_note( 'Sourced item - ' . $msg . '.' );
+		}
+		if ( class_exists( 'NURAX_Staff' ) ) {
+			NURAX_Staff::log( 'sale', 'Sourcing: ' . $msg, array( 'object' => 'order', 'object_id' => (int) $row->order_id ) );
+		}
+		self::back( 'saved' );
+	}
+
 	public static function h_status() {
 		NURAX_Desk::guard( 'nurax_src_status' );
 		global $wpdb;
@@ -478,6 +510,9 @@ class NURAX_Desk_Source {
 				}
 				if ( ! $r->paid && ( ! class_exists( 'NURAX_Staff' ) || NURAX_Staff::can( 'mark_paid' ) ) ) {
 					echo self::post_form( 'nurax_src_pay', array( 'id' => $r->id ), '<input type="text" name="ref" placeholder="M-Pesa ref" maxlength="40" class="ns-ref"><button class="nd-btn nd-btn--sm nd-btn--ghost">Supplier paid</button>' ); // phpcs:ignore WordPress.Security.EscapeOutput
+				}
+				if ( ! class_exists( 'NURAX_Staff' ) || NURAX_Staff::can( 'mark_paid' ) ) {
+					echo '<details class="ns-edit"><summary class="nd-btn nd-btn--sm nd-btn--ghost">Edit supplier</summary>' . self::post_form( 'nurax_src_edit', array( 'id' => $r->id ), '<input type="text" name="supplier" value="' . esc_attr( $r->supplier ) . '" maxlength="80" required aria-label="Supplier name" class="ns-ref"><input type="tel" name="phone" placeholder="Phone (optional)" maxlength="20" aria-label="Supplier phone" class="ns-ref"><button class="nd-btn nd-btn--sm nd-btn--primary">Save supplier</button>' ) . '</details>'; // phpcs:ignore WordPress.Security.EscapeOutput
 				}
 				echo '</div></td></tr>';
 			}

@@ -135,7 +135,7 @@ class NURAX_Desk_Accounts {
 	}
 
 	public static function is_in( $cat ) {
-		return 'income' === self::group_of( $cat ) || 'capital' === $cat || 'float_back' === $cat || 'cash_deposit' === $cat;
+		return 'income' === self::group_of( $cat ) || 'capital' === $cat || 'float_back' === $cat || 'cash_deposit' === $cat || 'held_in' === $cat;
 	}
 
 	public static function next_txn( $in ) {
@@ -268,6 +268,9 @@ class NURAX_Desk_Accounts {
 			'float_back' => array( 'Staff float returned to the shop', 'float', 'Unspent float money a staff member sends back.' ),
 			// 1.141.0: shop cash paid into the till or bank - money moving between the shop's own accounts.
 			'cash_deposit' => array( 'Cash deposited to the till', 'transfer', 'Shop cash paid into the M-Pesa till (Paid by: M-Pesa) or the bank (Paid by: Bank transfer). Moves money from cash on hand - not income, not a cost.' ),
+			// 1.142.0: money that belongs to someone else passing through the till (client overpayments, a makeup artist's fee).
+			'held_in'    => array( 'Money received for someone else (not ours)', 'held', 'Money paid into the till or bank that belongs to someone else, e.g. a makeup artist\'s fee or a client\'s overpayment. Not income. Record it going out with "Money passed on or refunded (not ours)".' ),
+			'held_out'   => array( 'Money passed on or refunded (not ours)', 'held', 'Paying out money that was never the shop\'s: change returned to a client who overpaid, a fee passed on to a makeup artist. Not a cost.' ),
 			'capital'    => array( 'Owner capital in', 'owner', 'Money the owner puts into the business.' ),
 			'drawings'   => array( 'Owner drawings out', 'owner', 'Money the owner takes out for personal use.' ),
 		) );
@@ -285,6 +288,7 @@ class NURAX_Desk_Accounts {
 			'owner'  => 'Owner capital & drawings (not in profit)',
 			'float'  => 'Staff float (not in profit)',
 			'transfer' => 'Money moved between the shop\'s own accounts (not in profit)',
+			'held'     => 'Money held for others - passed on or refunded (not in profit)',
 		);
 	}
 
@@ -941,6 +945,7 @@ class NURAX_Desk_Accounts {
 			1300 => array( 'Refundable deposits', 'asset' ),
 			1500 => array( 'Furniture and equipment (at cost)', 'asset' ),
 			2000 => array( 'Amounts owed and customer deposits', 'liability' ),
+			2150 => array( 'Money held for others (to pass on or refund)', 'liability' ),
 			3000 => array( 'Owner capital', 'equity' ),
 			3100 => array( 'Owner drawings', 'equity' ),
 			4000 => array( 'Website sales', 'income' ),
@@ -1136,6 +1141,12 @@ class NURAX_Desk_Accounts {
 				case 'transfer':
 					// 1.141.0: cash deposited to the till/bank: into the account it was paid into, out of cash on hand. Not a cash-flow line (both sides are cash).
 					$lines = array( array( 1010 === $cash ? 1020 : $cash, $amt, 0 ), array( 1010, 0, $amt ) );
+					break;
+				case 'held':
+					// 1.142.0: in = Dr cash, Cr 2150 Money held for others; out = Dr 2150, Cr cash. Never income or cost.
+					$lines = 'held_in' === $e->category
+						? array( array( $cash, $amt, 0, 'Money received for others' ), array( 2150, 0, $amt ) )
+						: array( array( 2150, $amt, 0 ), array( $cash, 0, $amt, 'Money passed on to others' ) );
 					break;
 				case 'owner':
 					$lines = 'capital' === $e->category

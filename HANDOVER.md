@@ -1,6 +1,15 @@
 # HANDOVER.md - current state for the next developer / AI agent
 
-Last updated: 10 Dec 2026. Read this with [AGENTS.md](AGENTS.md) before changing anything, so finished work is not redone.
+Last updated: 13 Dec 2026. Read this with [AGENTS.md](AGENTS.md) before changing anything, so finished work is not redone.
+
+## UPDATE 2026-12-13 - nura-experience 1.142.0: "money held for others" + edit supplier on sourced sales
+
+- `class-nura-desk-accounts.php`: new group `held` ("Money held for others - passed on or refunded (not in profit)") with two categories: `held_in` "Money received for someone else (not ours)" (counted as money in, RV number) and `held_out` "Money passed on or refunded (not ours)". Journal: in = Dr till/bank/cash, Cr **2150 Money held for others** (new liability); out = Dr 2150, Cr till/bank/cash. Never in revenue, costs or profit. Cash-flow lines "Money received for others" / "Money passed on to others" (operating). Book of Accounts: 2150 in the chart, under Liabilities in the Financial position, and both labels in Cash flows.
+- First use (to book after install): ULBKN5VNVC, 11 Dec, 1,200 from the till to the owner's 0714 number = 500 change returned to a client who overpaid on the till + 700 passed on to a makeup artist whose fee was paid into the till. Book as `held_out`. Which till receipts carried the 500 and 700 is not known yet; when found, book them as `held_in` so 2150 nets to zero.
+- `class-nura-desk-source.php`: "Edit supplier" on every sourced-sale row (NURA Desk > Sourcing; admin-post `nurax_src_edit`, nonce, needs `mark_paid`). Changes only the supplier name (and phone if given); cost, paid state and order are untouched, so no cost is added twice. Adds an order note and an activity-log line. First use: #2670 JC 1/B4 (cost 6,000, PV-0100) -> supplier "Bosy Wig".
+- Books 10-12 Dec (entered 12 Dec, wp-admin): orders #2663-#2677, PV-0095-PV-0111, RV-0002-RV-0003; details in docs/operations-log-2026-12.md is NOT yet updated for these - see the 12 Dec thread summary (orders #2675-#2677 12 Dec, #2668 now 5,500, #2674 ref ULB8D5F7LQ).
+- Still open: custom lines Bob colour 33 (#2663-#2670 range, ULAH35HD28), Bob straight piano (ULBBM5T962), tint and mousse (ULAK15L6IE) - owner to pick catalogue matches; 5,800 "hair for sale" in PV-0111 unidentified.
+- Tests: php -l (PHP 8.3.14) on all changed files.
 
 ## UPDATE 2026-12-10 18:15 EAT - where we are (read this first)
 

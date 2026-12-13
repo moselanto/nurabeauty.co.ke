@@ -331,7 +331,7 @@ class NURAX_Xlsx_Book {
 		$eq[] = $brow( 'Retained profit / (accumulated loss)', '', '-' . self::dc( '4000-7999', '', $to ), '-' . self::dc( '4000-7999', '', $pto ), self::S_LINE, self::S_MONEY );
 		$teq  = $brow( 'Total owner\'s equity', '', self::sumrows( $eq, 'C' ), self::sumrows( $eq, 'D' ), self::S_TOT, self::S_TOT_M );
 		$bsec( 'Liabilities' );
-		$li  = $bgroup( array( 2000 ), '-' );
+		$li  = $bgroup( array( 2000, 2150 ), '-' );
 		$tli = $brow( 'Total liabilities', '', self::sumrows( $li, 'C' ), self::sumrows( $li, 'D' ), self::S_TOT, self::S_TOT_M );
 		$tel = $brow( 'TOTAL EQUITY AND LIABILITIES', '', 'C' . $teq . '+C' . $tli, 'D' . $teq . '+D' . $tli, self::S_NET, self::S_NET_M );
 		$r++;
@@ -519,7 +519,7 @@ class NURAX_Xlsx_Book {
 	/** Cash-flow lines by activity (the tags written on journal cash lines). */
 	public static function cf_lines() {
 		return array(
-			'Operating activities' => array( 'Receipts from customers', 'Refunds paid to customers', 'Other income received', 'Paid to suppliers for stock and cost of sales', 'Operating expenses paid', 'Rent paid in advance', 'Set-up costs paid' ),
+			'Operating activities' => array( 'Receipts from customers', 'Refunds paid to customers', 'Other income received', 'Paid to suppliers for stock and cost of sales', 'Operating expenses paid', 'Rent paid in advance', 'Set-up costs paid', 'Money received for others', 'Money passed on to others' ),
 			'Investing activities' => array( 'Furniture and equipment bought', 'Refundable deposits paid' ),
 			'Financing activities' => array( 'Owner capital introduced', 'Owner drawings' ),
 		);

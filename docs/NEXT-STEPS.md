@@ -8,7 +8,7 @@ Last updated: 13 Dec 2026, 6:40 pm (Nairobi), by Town assistant (Nestor). Read t
 
 | Component | Live version | Notes |
 |---|---|---|
-| Plugin `nura-experience/` | **1.146.2** live; **1.147.0** built 13 Dec (GA4 fixes), waiting for install | Zips are built from `main`. |
+| Plugin `nura-experience/` | **1.147.0** live; **1.148.0** built 13 Dec (structured data), waiting for install | Zips are built from `main`. |
 | Parent theme `nura-beauty/` | 1.161.50 | Unchanged since 28 Nov. |
 | Child theme `nura-beauty-child/` | 1.0.2 (active) | Unchanged. |
 | Branch `release-1.145.4` | not released | Six backdated till sales; waiting for the owner's product list (see 3.1). |
@@ -44,7 +44,7 @@ If an item fails: open it, run URL Inspection > Test live URL (always with LiteS
 Priority order from the audit (Phase 2-4 in docs/SEO-AUDIT-2026-12-13.md):
 1. **GA4 measurement - code DONE in plugin 1.147.0 (13 Dec, see HANDOVER); left: link Merchant Center to GA4 in the owner's Google account and confirm the events in GA4 after install.** Original item: `view_item` with item data on product pages (GA4 shows 0 items viewed vs 95 add-to-carts), fire `installation_booking` on the booking confirmation (key event receives no data), fix UTM tags on emails/cards (sources like "card / (not set)", "3Dnura_="). Theme `inc/nura-ga4-events.php` is the place. Link Merchant Center to GA4 (owner's Google account, browser).
 2. **Content for target searches:** one strong page per intent with a 40-60 word direct answer, KSh price table, real photos and FAQs - wig installation Nairobi, wig care (human hair + fibre), bob, pixie, bone straight, body wave, jerry curl category copy, Pure Human vs Semi Human comparison. Real facts and prices only.
-3. **Schema blueprint items** not yet done: one shared business @id with sameAs incl. the Google Maps profile and hasMap; Wig Installation as a Service (not only a Product); guides as Article with a named stylist author and dates; hair-type glossary (DefinedTermSet); JSON-LD inLanguage en-KE instead of en-US; VideoObject when videos exist. No ratings except from real reviews.
+3. **Schema blueprint items - DONE in plugin 1.148.0 (13 Dec): Maps sameAs, business as author, en-KE, installation Service on /installation/, wig glossary. Still open: named stylist authors (need names + consent) and VideoObject (need videos).** Original item: one shared business @id with sameAs incl. the Google Maps profile and hasMap; Wig Installation as a Service (not only a Product); guides as Article with a named stylist author and dates; hair-type glossary (DefinedTermSet); JSON-LD inLanguage en-KE instead of en-US; VideoObject when videos exist. No ratings except from real reviews.
 4. **Sign-in follow-ups:** theme 1.161.50 `inc/nura-security.php` section 8 masks every failed sign-in (including lockout) as "Invalid login details" - show the real lockout message and restore the anti-bot fields on My Account (offered, not built). Registration still reveals whether an email is registered. Untested live: emailed sign-in codes, the generic error, the silent lost-password reply, password needed to turn off two-step.
 5. **Till quick buttons** for Installation, Styling, Flat iron and Tonging using the real service products (from docs/ACCOUNTS-REDESIGN.md).
 6. **Housekeeping seen in wp-admin:** Rank Math SEO notice to redirect the trashed product /product/wig-type-and-colour-to-confirm/; one plugin update waiting; Contact Form 7 update needs a newer PHP; 17 low-stock products; 1 order awaiting processing.

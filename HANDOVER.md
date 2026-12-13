@@ -5,9 +5,22 @@ Last updated: 13 Dec 2026, 6:40 pm. Read this with [AGENTS.md](AGENTS.md) before
 ## START HERE - state at 13 Dec 2026, 6:40 pm (for the next agent)
 
 - **Next steps, waiting items and priorities: [docs/NEXT-STEPS.md](docs/NEXT-STEPS.md).** Read it before starting work.
-- Live: plugin **nura-experience 1.146.2** (1.147.0 GA4 release built 6:55 pm, waiting for install), parent theme 1.161.50, child theme 1.0.2. Unreleased: branch `release-1.145.4` (six backdated till sales, waiting for products).
+- Live: plugin **nura-experience 1.146.2** (1.147.0 GA4 release installed; **1.148.0** structured-data release built 7:25 pm, waiting for install), parent theme 1.161.50, child theme 1.0.2. Unreleased: branch `release-1.145.4` (six backdated till sales, waiting for products).
 - Search Console validations started 13 Dec, re-checked 6:40 pm: **404s - Pending 33, Failed 0** (no Passed counter shown yet); **Product snippets - Passed 0, Pending 12, Failed 0, Other 0**. Nothing failed, nothing to fix; check again from about 20 Dec.
 - The sections below are dated updates, newest first.
+
+## UPDATE 2026-12-13 (7:25 pm) - nura-experience 1.148.0: structured-data upgrades
+
+NEXT-STEPS 4.3. New file `includes/class-nura-schema-1148.php` (class `NURAX_Schema_1148`), one filter on `rank_math/json_ld` at priority 1001 (after the theme and 1.146).
+- **Google Business Profile in sameAs:** `https://www.google.com/maps/place/?q=place_id:ChIJGx-_W1sRLxgRxNUNZe1z9ug` (place ID already used in hasMap and llms.txt) added to sameAs of `#organization` and `#studio` on every page. Filter `nurax_1148_maps_url` if the owner prefers the profile's share link (maps.app.goo.gl / cid URL).
+- **One business identity:** Article/BlogPosting authors that pointed to a WordPress user profile (`/author/moses/`, name "moses") now point to `#organization` (NURA Beauty); the user Person node is dropped. WebSite name "Nura beauty" -> "NURA Beauty". Named stylist authors (NEXT-STEPS idea) not added - no stylist names/consent yet.
+- **Language:** every inLanguage "en-US" -> "en-KE" (pages are lang="en-KE").
+- **Service:** the existing `wig-installation-nairobi/#service-installation` Service is also output on /installation/ (same @id; serviceType, provider #studio, brand #organization, areaServed Nairobi + Kenya, ServiceChannel to /product/wig-installation/ and +254714994898, Offer KES 1,000).
+- **Glossary:** DefinedTermSet `#wig-glossary` with 15 DefinedTerms (Pure Human, Semi Human, luxury fibre, lace front 13x4, closure 4x4/2x2, headband, glueless, HD lace, density, bone straight, body wave, water curl, jerry curl, bob, pixie), each linked to its category page where one exists. Output on the home page, /human-hair-vs-semi-human-vs-fibre-wigs-kenya/, /wig-questions/ and /semi-human-wigs-kenya-guide/ (filter `nurax_1148_glossary_pages`).
+- **VideoObject:** not added - no videos on the site yet.
+- Off switches: `add_filter( 'nurax_1148_<part>', '__return_false' )`, part = maps, author, lang, service, glossary.
+- Tested offline (sameAs merge without duplicates, author swap, Person drop, en-KE incl. nested ImageObject, 15 terms, Service price). PHP lint clean.
+- After install: purge LiteSpeed, then Google Rich Results Test / Schema.org validator on the home page, /installation/ and /human-hair-wig-care-guide/: sameAs includes the Maps URL, no en-US, author NURA Beauty, DefinedTermSet present, no errors.
 
 ## UPDATE 2026-12-13 (6:55 pm) - nura-experience 1.147.0: GA4 view_item, installation_booking, UTM clean-up
 

@@ -2,6 +2,12 @@
 
 Last updated: 13 Dec 2026. Read this with [AGENTS.md](AGENTS.md) before changing anything, so finished work is not redone.
 
+## UPDATE 2026-12-13 (6:25 pm) - nura-experience 1.146.2: the brand-page Product items come from Rank Math
+
+- Live check after 1.146.1 (plugin 1.146.1 served, cache-busted): /brand/nura-beauty/ still had 12 bare Product items. Raw HTML shows they are inside Rank Math's own `<script class="rank-math-schema">` graph (its "ProductsPage" @graph of Product name/url/@id/description on product taxonomy pages), not WooCommerce. Category and shop pages have 0 (theme nura-schema-graph.php replaces them with an ItemList there; the brand taxonomy was not covered).
+- **1.146.2:** `NURAX_SEO_1146::drop_archive_products()` on `rank_math/json_ld` (priority 1000, every page except single products) removes the ProductsPage key and any Product node without offers/review/aggregateRating, including nested @graph lists. Product pages untouched (42 Offers with priceValidUntil still present). Tested offline.
+- After install: confirm /brand/nura-beauty/ has 0 Product items, then Search Console > Product snippets > Validate fix (not started yet - it would fail while the items are there).
+
 ## UPDATE 2026-12-13 (6:20 pm) - 1.146.0 live check; nura-experience 1.146.1; FAQ deposit 50%
 
 - Live check after 1.146.0 (cache-busted requests): robots.txt has the 1.146.0 block; product Offers carry priceValidUntil 2027-12-31 (Human Hair Bob: 42 of 42 offers); **Curly wigs** now has 3 products (Black Jerry Curl 265, 12 Inch Jerry Curls 255, Human Hair Water Curl Pixie 396 - checked in wp-admin), is "index", has its canonical and is in product_cat-sitemap.xml; /product/jerry-curl-18-inches-wig/, /product/jerry-curl-16-inches-wig/ and /index.php//product/jerry-curls-22-wig/ 301 to the Jerry curl category; popular-links band on the home page; bundle button: a fresh guest POST went 302 to /cart/ and the cart held Wig Cap, ASTYLSST Texture Spray and Luodais No5 Curl Keeper (throwaway guest cart).

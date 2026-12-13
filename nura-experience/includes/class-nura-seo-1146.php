@@ -44,6 +44,8 @@ class NURAX_SEO_1146 {
 		// 1.146.1: on shop/taxonomy pages WooCommerce uses the 'limited' markup filter instead (live check 13 Dec: the 12 items were still on /brand/nura-beauty/).
 		add_filter( 'woocommerce_structured_data_product_limited', array( __CLASS__, 'archive_product_markup' ), 99, 2 );
 		add_filter( 'rank_math/json_ld', array( __CLASS__, 'price_valid_until' ), 999, 2 );
+		// 1.146.2: the 12 bare Product items on /brand/nura-beauty/ come from Rank Math's own "ProductsPage" graph (live check 13 Dec), not WooCommerce.
+		add_filter( 'rank_math/json_ld', array( __CLASS__, 'drop_archive_products' ), 1000, 2 );
 		add_filter( 'robots_txt', array( __CLASS__, 'robots' ), 99, 2 );
 		add_action( 'wp_footer', array( __CLASS__, 'popular_links' ), 1 );
 	}
@@ -166,6 +168,46 @@ class NURAX_SEO_1146 {
 		}
 		$viewing = function_exists( 'is_product' ) && is_product() && $product && (int) $product->get_id() === (int) get_queried_object_id();
 		return $viewing ? $markup : array();
+	}
+
+	/* ---- 3b. Rank Math ProductsPage graph on archives (1.146.2) ---- */
+	public static function is_bare_product( $node ) {
+		if ( ! is_array( $node ) || ! isset( $node['@type'] ) ) {
+			return false;
+		}
+		$t = (array) $node['@type'];
+		return in_array( 'Product', $t, true ) && empty( $node['offers'] ) && empty( $node['aggregateRating'] ) && empty( $node['review'] );
+	}
+
+	public static function strip_archive_products( $data ) {
+		if ( ! is_array( $data ) ) {
+			return $data;
+		}
+		unset( $data['ProductsPage'] );
+		foreach ( $data as $k => $v ) {
+			if ( self::is_bare_product( $v ) ) {
+				unset( $data[ $k ] );
+				continue;
+			}
+			if ( is_array( $v ) && isset( $v['@graph'] ) && is_array( $v['@graph'] ) ) {
+				$g = array_values( array_filter( $v['@graph'], function ( $n ) {
+					return ! NURAX_SEO_1146::is_bare_product( $n );
+				} ) );
+				if ( ! $g ) {
+					unset( $data[ $k ] );
+				} else {
+					$data[ $k ]['@graph'] = $g;
+				}
+			}
+		}
+		return $data;
+	}
+
+	public static function drop_archive_products( $data, $jsonld = null ) {
+		if ( ! self::on( 'archive_schema' ) || ( function_exists( 'is_product' ) && is_product() ) ) {
+			return $data;
+		}
+		return self::strip_archive_products( $data );
 	}
 
 	/* ---- 4. priceValidUntil ---- */

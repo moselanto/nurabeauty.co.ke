@@ -2,6 +2,12 @@
 
 Last updated: 13 Dec 2026. Read this with [AGENTS.md](AGENTS.md) before changing anything, so finished work is not redone.
 
+## UPDATE 2026-12-13 (6:35 pm) - 1.146.2 live; Product snippets validation started
+
+- 1.146.2 installed. Cache-busted /brand/nura-beauty/ had 0 Product items; the plain URL was still a LiteSpeed cache hit with the old 12, so its cache was purged (LiteSpeed > Purge by URL, that URL only). Search Console live test: "URL is available to Google", only Breadcrumbs detected, no Product snippets or Merchant listings items.
+- Product snippets "Either offers, review, or aggregateRating should be specified" > Validate fix: first attempt (before the purge) was refused ("Affected pages were found"); after the purge it was accepted - Validation started 13 Dec, Pending 12, Passed 0, Failed 0. Request indexing for the brand URL returned a Google error ("try again later") - not submitted.
+- 404 validation (started 13 Dec): Pending 33, Passed 0, Failed 0. Nothing failed.
+
 ## UPDATE 2026-12-13 (6:25 pm) - nura-experience 1.146.2: the brand-page Product items come from Rank Math
 
 - Live check after 1.146.1 (plugin 1.146.1 served, cache-busted): /brand/nura-beauty/ still had 12 bare Product items. Raw HTML shows they are inside Rank Math's own `<script class="rank-math-schema">` graph (its "ProductsPage" @graph of Product name/url/@id/description on product taxonomy pages), not WooCommerce. Category and shop pages have 0 (theme nura-schema-graph.php replaces them with an ItemList there; the brand taxonomy was not covered).

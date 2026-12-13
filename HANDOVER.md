@@ -2,6 +2,12 @@
 
 Last updated: 13 Dec 2026. Read this with [AGENTS.md](AGENTS.md) before changing anything, so finished work is not redone.
 
+## UPDATE 2026-12-13 (5:50 pm) - read-only search / AI / schema audit
+
+- Full audit and plan: [docs/SEO-AUDIT-2026-12-13.md](docs/SEO-AUDIT-2026-12-13.md). Nothing was changed on the site or in any Google/Bing account.
+- Key confirmed items to fix in the next release: Curly wigs category is live "noindex" (and missing from the sitemap) although it ranked and a retired product redirects to it; brand archive /brand/nura-beauty/ outputs bare Product items (no offers) in a non-Rank-Math JSON-LD block = all 12 invalid Product snippets; 33 retired product URLs 404 without redirects; product pages still link a crawlable ?nura_bundle=...&nura_bundle_nonce=... URL; Jerry curl wigs and Human blend wigs categories, two buying guides and four products are in the sitemap but never crawled ("Discovered - currently not indexed"); JSON-LD WebPage inLanguage en-US vs html lang en-KE.
+- Accounts: Bing Webmaster site added 17 Oct but not verified; GA4 has 0 item views (view_item missing item data), installation_booking key event receives no data, Merchant Center not linked to GA4; Business Profile has 1 review, 2 posts, holiday hours and attributes missing. Account security items are tracked privately (not in this public repo).
+
 ## UPDATE 2026-12-13 (4:55 pm) - live check after 1.145.3; owner entries in NURA Desk; till workbook; 1.145.4 prepared
 
 - Live (read-only check 4:50 pm): plugin **1.145.3** active. Both one-time logs on the Accounts page (1.145.2: 21 lines; 1.145.3: 70 lines, RV-0004 to RV-0008, PV-0113 to PV-0117, codes #2632/#2674 fixed).

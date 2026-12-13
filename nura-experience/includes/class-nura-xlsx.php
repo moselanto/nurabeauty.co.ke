@@ -18,7 +18,7 @@ class NURAX_Xlsx {
 
 	const S_BAND = 1, S_GOLD = 2, S_TITLE = 3, S_META = 4, S_SUB = 5, S_HEAD = 6, S_HEAD_R = 25;
 	const S_TXT = 7, S_MONEY = 9, S_INT = 11, S_DATE = 13, S_DT = 15, S_YES = 17, S_NO = 19;
-	const S_TOT = 21, S_TOT_M = 22, S_TOT_I = 23, S_FOOT = 24;
+	const S_TOT = 21, S_TOT_M = 22, S_TOT_I = 23, S_FOOT = 24, S_GLANCE = 26;
 
 	public static function available() {
 		return class_exists( 'ZipArchive' );
@@ -220,6 +220,7 @@ class NURAX_Xlsx {
 		$x[] = $xf( 8, 6, 3, 3, 'right', false, 1 );                                   // 23 total int
 		$x[] = $xf( 9, 0, 0, 0, 'left' );                                              // 24 footer
 		$x[] = $xf( 4, 2, 2, 0, 'right', true, 1 );                                    // 25 header right
+		$x[] = $xf( 8, 6, 0, 0, 'left', false, 1 );                                    // 26 1.145.0 at a glance strip
 
 		return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
 			. '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
@@ -318,12 +319,24 @@ class NURAX_Xlsx {
 		$sub = ( ! empty( $meta['period'] ) ? $meta['period'] : 'All records' ) . '  |  ' . number_format( $count ) . ( 1 === $count ? ' record' : ' records' ) . ( $mid >= $n ? '  |  ' . $gen : '' );
 		$xml    .= '<row r="4" ht="20" customHeight="1">' . $band( 4, self::S_SUB, $sub ) . '</row>';
 		$merge[] = 'A4:' . $last . '4';
-		$xml    .= '<row r="5" ht="10" customHeight="1"></row>';
+		/* 5: 1.145.0 At a glance - record count and the total of each money column (up to four). */
+		$glance = array( number_format( $count ) . ( 1 === $count ? ' record' : ' records' ) );
+		foreach ( $head as $c => $h ) {
+			if ( 'money' === $kinds[ $c ] && count( $glance ) < 5 ) {
+				$sum = 0.0;
+				foreach ( $data as $row ) {
+					$sum += isset( $row[ $c ] ) && is_numeric( $row[ $c ] ) ? (float) $row[ $c ] : 0;
+				}
+				$glance[] = trim( preg_replace( '/\s*\((KES|KSh)\)\s*/i', ' ', (string) $h ) ) . ': ' . ( $sum < 0 ? '(KSh ' . number_format( abs( $sum ) ) . ')' : 'KSh ' . number_format( $sum ) );
+			}
+		}
+		$xml    .= '<row r="5" ht="26" customHeight="1">' . $band( 5, self::S_GLANCE, 'AT A GLANCE    ' . implode( '    |    ', $glance ) ) . '</row>';
+		$merge[] = 'A5:' . $last . '5';
 
 		/* 6: headers. */
 		$r6 = '';
 		foreach ( $head as $c => $h ) {
-			$r6 .= self::cs( self::col( $c ) . '6', in_array( $kinds[ $c ], array( 'money', 'int' ), true ) ? self::S_HEAD_R : self::S_HEAD, strtoupper( (string) $h ) );
+			$r6 .= self::cs( self::col( $c ) . '6', in_array( $kinds[ $c ], array( 'money', 'int' ), true ) ? self::S_HEAD_R : self::S_HEAD, ucfirst( trim( (string) $h ) ) );
 		}
 		$xml .= '<row r="6" ht="30" customHeight="1">' . $r6 . '</row>';
 
@@ -384,6 +397,9 @@ class NURAX_Xlsx {
 		$r      += 2;
 		$foot    = $biz['name'] . '  |  ' . trim( $biz['phone'] . '  |  ' . $biz['email'], ' |' ) . '  |  Confidential - prepared by NURA Desk. Amounts in Kenya Shillings (KES).';
 		$xml    .= '<row r="' . $r . '" ht="18" customHeight="1">' . $band( $r, self::S_FOOT, $foot ) . '</row>';
+		$merge[] = 'A' . $r . ':' . $last . $r;
+		$r++;
+		$xml    .= '<row r="' . $r . '" ht="18" customHeight="1">' . $band( $r, self::S_FOOT, 'How to read: one row per record. Use the filter arrows on the headings; the TOTAL row adds up only the rows you can see. Money in KSh, negatives in red.' ) . '</row>';
 		$merge[] = 'A' . $r . ':' . $last . $r;
 
 		$mc = '<mergeCells count="' . count( $merge ) . '">';

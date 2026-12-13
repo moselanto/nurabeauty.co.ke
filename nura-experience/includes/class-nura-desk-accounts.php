@@ -46,6 +46,7 @@ class NURAX_Desk_Accounts {
 		add_action( 'admin_post_nurax_acc_csv', array( __CLASS__, 'h_csv' ) );
 		add_action( 'admin_post_nurax_acc_sale', array( __CLASS__, 'h_sale' ) );
 		add_action( 'admin_init', array( __CLASS__, 'fix_1452_orders' ) ); // 1.145.2 one-time.
+		add_action( 'admin_init', array( __CLASS__, 'fix_1453_books' ), 20 ); // 1.145.3 one-time, after the 1.145.2 order switch.
 		add_action( 'woocommerce_order_status_changed', array( __CLASS__, 'bust' ) );
 		add_action( 'woocommerce_order_refunded', array( __CLASS__, 'bust' ) );
 		add_action( 'woocommerce_update_product', array( __CLASS__, 'bust' ) );
@@ -1576,6 +1577,109 @@ class NURAX_Desk_Accounts {
 	 * Paystack or Cash. Sets the paid-by mark to M-Pesa (till) only when the order's payment code is the
 	 * expected till code and it is still booked as card/cash. Paid date and code are kept. Log in the option.
 	 */
+	/**
+	 * 1.145.3 one-time correction (owner, 13 Dec 2026: "fix these best way possible") from the till
+	 * reconciliation 1 Nov - 12 Dec 2026 (Town doc "M-Pesa till reconciliation 1 Nov - 12 Dec 2026").
+	 * Every change is in the change history (reason "Till reconciliation 13 Dec 2026") and the log option.
+	 * Never runs twice; skips anything already present (same ref + category) or already changed.
+	 */
+	public static function fix_1453_books() {
+		if ( get_option( 'nurax_fix_1453_books' ) || ! current_user_can( 'manage_options' ) || ! get_option( 'nurax_fix_1452_orders' ) ) {
+			return;
+		}
+		global $wpdb;
+		$t   = self::table();
+		$why = 'Till reconciliation 13 Dec 2026';
+		$now = current_time( 'mysql' );
+		$uid = get_current_user_id();
+		$log = array();
+		// 1. Paid-by on the 58 payments that never left the till: 56 owner's own money, 2 shop M-Pesa number (owner, 9 Dec).
+		$set = array_fill_keys( array( 'PV-0001', 'PV-0002', 'PV-0003', 'PV-0004', 'PV-0005', 'PV-0006', 'PV-0007', 'PV-0008', 'PV-0009', 'PV-0010', 'PV-0011', 'PV-0012', 'PV-0013', 'PV-0015', 'PV-0016', 'PV-0017', 'PV-0018', 'PV-0019', 'PV-0020', 'PV-0021', 'PV-0022', 'PV-0023', 'PV-0024', 'PV-0025', 'PV-0026', 'PV-0027', 'PV-0028', 'PV-0029', 'PV-0030', 'PV-0031', 'PV-0032', 'PV-0033', 'PV-0034', 'PV-0035', 'PV-0036', 'PV-0037', 'PV-0038', 'PV-0065', 'PV-0068', 'PV-0069', 'PV-0070', 'PV-0071', 'PV-0072', 'PV-0073', 'PV-0074', 'PV-0075', 'PV-0076', 'PV-0077', 'PV-0078', 'PV-0079', 'PV-0100', 'PV-0101', 'PV-0102', 'PV-0103', 'PV-0104', 'PV-0105' ), 'owner' );
+		$set['PV-0081'] = 'shopnum';
+		$set['PV-0082'] = 'shopnum';
+		foreach ( $set as $txn => $to ) {
+			$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, method FROM {$t} WHERE deleted = 0 AND txn = %s", $txn ) ); // phpcs:ignore WordPress.DB
+			$n    = 0;
+			foreach ( $rows as $r ) {
+				if ( 'mpesa' !== $r->method ) {
+					continue;
+				}
+				$wpdb->update( $t, array( 'method' => $to, 'updated' => $now, 'updated_by' => $uid ), array( 'id' => (int) $r->id ) ); // phpcs:ignore WordPress.DB
+				self::audit( (int) $r->id, $txn, 'edited', array( 'method' => array( 'mpesa', $to ) ), $why );
+				$n++;
+			}
+			$log[] = $txn . ': ' . ( $n ? $n . ' line(s) M-Pesa -> ' . self::methods()[ $to ] : 'left (not M-Pesa or not found)' );
+		}
+		// 2. New vouchers.
+		$add = array(
+			array( '2026-11-03', 'capital', 'Opening balance on the M-Pesa till (first statement line, 3 Nov)', 319, 'mpesa', '', 'Moses Munyi', true ),
+			array( '2026-11-13', 'paystack_payout', 'Paystack payout to the till (website order #2272)', 7551, 'mpesa', 'UKDSG9Y2CT', 'Paystack', true ),
+			array( '2026-11-23', 'paystack_payout', 'Paystack payout to the till (website order #2520)', 3760, 'mpesa', 'UKNSGAGQUP', 'Paystack', true ),
+			array( '2026-11-24', 'paystack_payout', 'Paystack payout to the till (website order #2555)', 3152, 'mpesa', 'UKOSGAIPN1', 'Paystack', true ),
+			array( '2026-12-05', 'held_in', 'Doreen Muthoni Wandia - 1,250 of 30,850 was not for NURA (order #2654 is 29,600)', 1250, 'mpesa', 'UL5B64XRDK', 'Doreen Muthoni Wandia', true ),
+			array( '2026-11-23', 'till_correction', 'Order #2576 Alice Njoki - 50 of 3,550 paid in cash, not to the till', 50, 'cash', '', 'Alice Wanjiku Njoki', false ),
+			array( '2026-11-25', 'till_correction', 'Order #2573 Esther Bahati - closure 2,500 not paid to the till (booked as cash: assumed, change Paid by if it went elsewhere)', 2500, 'cash', '', 'Esther Bahati', false ),
+			array( '2026-12-05', 'till_correction', 'Order #2644 - 1,000 paid to the shop M-Pesa number (UL5KN55DLB), not the till', 1000, 'shopnum', '', 'Walk-in customer', false ),
+			array( '2026-12-08', 'till_correction', 'Order #2659 Charleen - 1,000 of 6,400 paid to the shop M-Pesa number, not the till', 1000, 'shopnum', '', 'Charlyne Nyakundi', false ),
+			array( '2026-12-10', 'till_correction', 'Order #2665 - 500 paid to the shop M-Pesa number (ULAKN5TNUM), not the till', 500, 'shopnum', '', 'Walk-in customer', false ),
+		);
+		foreach ( $add as $a ) {
+			$dup = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$t} WHERE deleted = 0 AND category = %s AND amount = %f AND entry_date = %s AND ( ref = %s OR description = %s )", $a[1], $a[3], $a[0], $a[5], $a[2] ) ); // phpcs:ignore WordPress.DB
+			if ( $dup ) {
+				$log[] = 'skipped (already there): ' . $a[2];
+				continue;
+			}
+			$txn = self::next_txn( $a[7] );
+			$wpdb->insert( $t, array( 'txn' => $txn, 'entry_date' => $a[0], 'category' => $a[1], 'description' => mb_substr( $a[2], 0, 190 ), 'amount' => $a[3], 'method' => $a[4], 'ref' => $a[5], 'payee' => $a[6], 'note' => $why, 'created' => $now, 'created_by' => $uid ) ); // phpcs:ignore WordPress.DB
+			self::audit( (int) $wpdb->insert_id, $txn, 'added', array( 'amount' => array( '', (string) $a[3] ), 'category' => array( '', $a[1] ) ), $why );
+			$log[] = $txn . ': ' . $a[2] . ' - ' . NURAX_Desk::money( $a[3] );
+		}
+		// 3. Payment codes typed wrongly on two orders (no money effect).
+		foreach ( array( 2632 => array( 'UL30041570', 'UL3OO41570' ), 2674 => array( 'ULB8DF7LQ', 'ULB8D5F7LQ' ) ) as $no => $c ) {
+			$o = function_exists( 'wc_get_order' ) ? wc_get_order( $no ) : null;
+			if ( ! $o || (string) $o->get_order_number() !== (string) $no ) {
+				$log[] = '#' . $no . ': not found';
+				continue;
+			}
+			$hit = false;
+			foreach ( array( '_nura_paid_ref', '_nura_pay_ref' ) as $k ) {
+				if ( self::norm_ref( (string) $o->get_meta( $k ) ) === $c[0] ) {
+					$o->update_meta_data( $k, $c[1] );
+					$hit = true;
+				}
+			}
+			if ( self::norm_ref( (string) $o->get_transaction_id() ) === $c[0] ) {
+				$o->set_transaction_id( $c[1] );
+				$hit = true;
+			}
+			if ( $hit ) {
+				$o->add_order_note( 'Books: payment code corrected ' . $c[0] . ' -> ' . $c[1] . ' to match the till statement (till reconciliation 13 Dec 2026).' );
+				$o->save();
+			}
+			$log[] = '#' . $no . ': ' . ( $hit ? 'code ' . $c[0] . ' -> ' . $c[1] : 'code already correct' );
+		}
+		self::bust();
+		update_option( 'nurax_fix_1453_books', array( 'at' => $now, 'log' => $log ), false );
+	}
+
+	/** 1.145.3: show what the one-time fixes did, on the Accounts page (owner only). */
+	public static function fix_logs_notice() {
+		$out = '';
+		foreach ( array( 'nurax_fix_1452_orders' => '21 website orders moved to the M-Pesa till (1.145.2)', 'nurax_fix_1453_books' => 'Till reconciliation entries (1.145.3)' ) as $opt => $title ) {
+			$v = get_option( $opt );
+			if ( is_array( $v ) && ! empty( $v['log'] ) ) {
+				$out .= '<details style="margin:4px 0"><summary><strong>' . esc_html( $title ) . '</strong> - ' . esc_html( $v['at'] ) . ' (' . count( $v['log'] ) . ' line(s))</summary><ul style="margin:6px 0 6px 18px;list-style:disc">';
+				foreach ( $v['log'] as $l ) {
+					$out .= '<li>' . esc_html( $l ) . '</li>';
+				}
+				$out .= '</ul></details>';
+			}
+		}
+		if ( $out ) {
+			echo '<div class="na-alert" style="background:#FBF6EA;border-color:#e9dcc0">' . $out . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput
+		}
+	}
+
 	public static function fix_1452_orders() {
 		if ( get_option( 'nurax_fix_1452_orders' ) || ! current_user_can( 'manage_options' ) || ! function_exists( 'wc_get_order' ) ) {
 			return;
@@ -1883,6 +1987,7 @@ class NURAX_Desk_Accounts {
 		echo '<div class="na-dl__c"><strong>Detailed lists</strong><p>Single lists to filter and check line by line.</p><a class="nd-btn nd-btn--ghost nd-btn--sm" href="' . esc_url( $dl( 'pnl', 'xlsx' ) ) . '">Profit &amp; loss</a><a class="nd-btn nd-btn--ghost nd-btn--sm" href="' . esc_url( $dl( 'entries', 'xlsx' ) ) . '">Payments &amp; receipts</a><a class="nd-btn nd-btn--ghost nd-btn--sm" href="' . esc_url( $dl( 'products', 'xlsx' ) ) . '">Profit by product</a><a class="nd-btn nd-btn--ghost nd-btn--sm" href="' . esc_url( $dl( $sheet_for, 'csv' ) ) . '" title="Plain data for other software">CSV</a></div>';
 		echo '<div class="na-dl__c"><strong>Accountant\'s book</strong><p>Full double-entry accounts: profit or loss, financial position, cash flows, trial balance, journal. Starts with a "Read me first" page.</p><a class="nd-btn nd-btn--ghost" href="' . esc_url( $dl( 'book', 'xlsx' ) ) . '">Download Excel</a></div>';
 		echo '</div></section>';
+		self::fix_logs_notice(); // 1.145.3
 
 		// Profit at a glance (transparent equation).
 		echo '<div class="na-eq" aria-label="How net profit is calculated">';

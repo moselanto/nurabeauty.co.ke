@@ -2,6 +2,16 @@
 
 Last updated: 13 Dec 2026. Read this with [AGENTS.md](AGENTS.md) before changing anything, so finished work is not redone.
 
+## UPDATE 2026-12-13 (3:05 pm) - 1.145.2 checked live; nura-experience 1.145.3: till reconciliation entries applied once
+
+- 1.145.2 live check: all 21 orders carry the note "Books: paid by changed from Card/Cash to M-Pesa (till)"; Accounts > This month Money card: total (243,655), till (253,568), cash (2,550), bank 12,463 (bank 1030 (2,000) + Paystack 14,463). Matches the expected (253,568.02).
+- Owner (13 Dec): "fix these best way possible". Decisions taken:
+  - List A paid-by: **56 vouchers -> Owner's own money** (all of November set-up/rent/stock and the December small expenses the owner said were "not from the till" / "from a different number"); **PV-0081 and PV-0082 -> Shop M-Pesa number** (owner said on 9 Dec these two were paid from the shop number).
+  - #2573 Esther 2,500 closure -> **Cash** (assumption, flagged in the voucher text). Evidence: cash on hand in the books is (2,550); Esther 2,500 + Alice 50 in cash brings it to exactly 0.
+- `class-nura-desk-accounts.php` 1.145.3: `fix_1453_books()` runs once on the first wp-admin load by an admin after the 1.145.2 order switch (option `nurax_fix_1453_books`, every change in the ledger change history with reason "Till reconciliation 13 Dec 2026"): the 58 paid-by changes above (only lines still M-Pesa); new vouchers - owner capital 319 (3 Nov, opening till), Paystack payouts 7,551 UKDSG9Y2CT / 3,760 UKNSGAGQUP / 3,152 UKOSGAIPN1, money received for others 1,250 UL5B64XRDK (Doreen), till corrections #2576 50 cash, #2573 2,500 cash, #2644 1,000 shop no., #2659 1,000 shop no., #2665 500 shop no.; duplicates skipped. Order codes fixed: #2632 UL30041570 -> UL3OO41570, #2674 ULB8DF7LQ -> ULB8D5F7LQ (order notes). `fix_logs_notice()` shows both one-time logs on the Accounts page.
+- Expected after install (Money card, This month): till **55,389**, cash **0**, shop no. **(150)** (2,500 received - 2,650 paid), bank **(2,000)** (Paystack 0; the (2,000) on the bank account 1030 is a separate open item). Till + 17,220 unmatched receipts - 1,630 unrecorded payments = 70,978.98 (statement 12 Dec). Accountant's book balances (tested in 1.145.2 with the same entries).
+- Still open (owner, one by one): the 17,220 of till receipts not in the books and the 1,630 of till payments; bank account (2,000); shop number (150).
+
 ## UPDATE 2026-12-13 (3:30 pm) - nura-experience 1.145.2: owner / shop-number payment methods, Paystack payout + till correction, 21 orders to the till
 
 - `class-nura-desk-accounts.php`: payment methods `shopnum` "Shop M-Pesa number" (new cash account **1025**) and `owner` "Owner's own money" (posts to Owner capital **3000**). New transfer categories `paystack_payout` "Paystack payout to the till" (receipt; Dr 1020, Cr 1040) and `till_correction` "Correction: sale money not received in the till" (Dr the Paid-by account, Cr 1020; Paid by Owner's own money = owner drawings). Cash-flow tags are now kept only on real cash lines (1010-1040), so owner-paid costs and staff-float spending no longer show as cash flows. Money card adds "Shop no." when 1025 has a balance. Book: 1025 in current assets.

@@ -45,6 +45,7 @@ class NURAX_Desk_Accounts {
 		add_action( 'admin_post_nurax_acc_delete', array( __CLASS__, 'h_delete' ) );
 		add_action( 'admin_post_nurax_acc_csv', array( __CLASS__, 'h_csv' ) );
 		add_action( 'admin_post_nurax_acc_sale', array( __CLASS__, 'h_sale' ) );
+		add_action( 'admin_init', array( __CLASS__, 'fix_1452_orders' ) ); // 1.145.2 one-time.
 		add_action( 'woocommerce_order_status_changed', array( __CLASS__, 'bust' ) );
 		add_action( 'woocommerce_order_refunded', array( __CLASS__, 'bust' ) );
 		add_action( 'woocommerce_update_product', array( __CLASS__, 'bust' ) );
@@ -135,7 +136,7 @@ class NURAX_Desk_Accounts {
 	}
 
 	public static function is_in( $cat ) {
-		return 'income' === self::group_of( $cat ) || 'capital' === $cat || 'float_back' === $cat || 'cash_deposit' === $cat || 'held_in' === $cat;
+		return 'income' === self::group_of( $cat ) || 'capital' === $cat || 'float_back' === $cat || 'cash_deposit' === $cat || 'held_in' === $cat || 'paystack_payout' === $cat;
 	}
 
 	public static function next_txn( $in ) {
@@ -268,6 +269,9 @@ class NURAX_Desk_Accounts {
 			'float_back' => array( 'Staff float returned to the shop', 'float', 'Unspent float money a staff member sends back.' ),
 			// 1.141.0: shop cash paid into the till or bank - money moving between the shop's own accounts.
 			'cash_deposit' => array( 'Cash deposited to the till', 'transfer', 'Shop cash paid into the M-Pesa till (Paid by: M-Pesa) or the bank (Paid by: Bank transfer). Moves money from cash on hand - not income, not a cost.' ),
+			// 1.145.2: Paystack paying website money out to the till; and correcting a sale booked to the till that was really paid elsewhere.
+			'paystack_payout' => array( 'Paystack payout to the till', 'transfer', 'Paystack sends website (card / online M-Pesa) money to the till. Moves money from Paystack to the till - not income, not a cost.' ),
+			'till_correction' => array( 'Correction: sale money not received in the till', 'transfer', 'A sale was booked to the till but (part of) the money went elsewhere. Paid by = where it really went (Cash, Shop M-Pesa number, Owner\'s own money). Not income, not a cost.' ),
 			// 1.142.0: money that belongs to someone else passing through the till (client overpayments, a makeup artist's fee).
 			'held_in'    => array( 'Money received for someone else (not ours)', 'held', 'Money paid into the till or bank that belongs to someone else, e.g. a makeup artist\'s fee or a client\'s overpayment. Not income. Record it going out with "Money passed on or refunded (not ours)".' ),
 			'held_out'   => array( 'Money passed on or refunded (not ours)', 'held', 'Paying out money that was never the shop\'s: change returned to a client who overpaid, a fee passed on to a makeup artist. Not a cost.' ),
@@ -293,7 +297,7 @@ class NURAX_Desk_Accounts {
 	}
 
 	public static function methods() {
-		return array( 'mpesa' => 'M-Pesa', 'cash' => 'Cash', 'bank' => 'Bank transfer', 'card' => 'Card', 'other' => 'Other', 'float' => 'Staff float (money already given)' );
+		return array( 'mpesa' => 'M-Pesa', 'shopnum' => 'Shop M-Pesa number', 'cash' => 'Cash', 'bank' => 'Bank transfer', 'card' => 'Card', 'owner' => 'Owner\'s own money', 'other' => 'Other', 'float' => 'Staff float (money already given)' ); // 1.145.2: shopnum, owner.
 	}
 
 	public static function group_of( $cat ) {
@@ -873,7 +877,7 @@ class NURAX_Desk_Accounts {
 
 	/** Payment method key -> cash account code. */
 	public static function cash_code( $m ) {
-		$map = array( 'cash' => 1010, 'mpesa' => 1020, 'bank' => 1030, 'card' => 1040, 'other' => 1010, 'float' => 1250 );
+		$map = array( 'cash' => 1010, 'mpesa' => 1020, 'shopnum' => 1025, 'bank' => 1030, 'card' => 1040, 'other' => 1010, 'float' => 1250, 'owner' => 3000 ); // 1.145.2: shop number 1025, owner's own money = owner capital 3000.
 		return isset( $map[ $m ] ) ? $map[ $m ] : 1020;
 	}
 
@@ -982,6 +986,7 @@ class NURAX_Desk_Accounts {
 		$a = array(
 			1010 => array( 'Cash on hand', 'asset' ),
 			1020 => array( 'M-Pesa till', 'asset' ),
+			1025 => array( 'Shop M-Pesa number', 'asset' ),
 			1030 => array( 'Bank account', 'asset' ),
 			1040 => array( 'Paystack (card and online M-Pesa)', 'asset' ),
 			1100 => array( 'Inventory - wigs, hair and products', 'asset' ),
@@ -1032,7 +1037,7 @@ class NURAX_Desk_Accounts {
 				if ( round( (float) $l[1], 2 ) == 0 && round( (float) $l[2], 2 ) == 0 ) { // phpcs:ignore Universal.Operators.StrictComparisons
 					continue;
 				}
-				$journal[] = array( 'date' => $date, 'ref' => $ref, 'src' => $src, 'desc' => $desc, 'code' => (int) $l[0], 'dr' => round( (float) $l[1], 2 ), 'cr' => round( (float) $l[2], 2 ), 'cf' => isset( $l[3] ) ? $l[3] : '', 'seq' => $seq++ );
+				$journal[] = array( 'date' => $date, 'ref' => $ref, 'src' => $src, 'desc' => $desc, 'code' => (int) $l[0], 'dr' => round( (float) $l[1], 2 ), 'cr' => round( (float) $l[2], 2 ), 'cf' => isset( $l[3] ) && (int) $l[0] >= 1010 && (int) $l[0] <= 1040 ? $l[3] : '', 'seq' => $seq++ ); // 1.145.2: only real cash lines are cash flows (owner's money, staff float spending are not).
 			}
 		};
 		$RC = 'Receipts from customers';
@@ -1194,7 +1199,14 @@ class NURAX_Desk_Accounts {
 					break;
 				case 'transfer':
 					// 1.141.0: cash deposited to the till/bank: into the account it was paid into, out of cash on hand. Not a cash-flow line (both sides are cash).
-					$lines = array( array( 1010 === $cash ? 1020 : $cash, $amt, 0 ), array( 1010, 0, $amt ) );
+					if ( 'paystack_payout' === $e->category ) { // 1.145.2
+						$lines = array( array( 1020, $amt, 0 ), array( 1040, 0, $amt ) );
+					} elseif ( 'till_correction' === $e->category ) { // 1.145.2: into where the money really went, out of the till.
+						$where = 1020 === $cash ? 1010 : $cash;
+						$lines = array( array( $where, $amt, 0 ), array( 1020, 0, $amt, 3000 === $where ? 'Owner drawings' : '' ) );
+					} else {
+						$lines = array( array( 1010 === $cash ? 1020 : $cash, $amt, 0 ), array( 1010, 0, $amt ) );
+					}
 					break;
 				case 'held':
 					// 1.142.0: in = Dr cash, Cr 2150 Money held for others; out = Dr 2150, Cr cash. Never income or cost.
@@ -1559,13 +1571,52 @@ class NURAX_Desk_Accounts {
 	 * 1.145.0: money in the M-Pesa till, cash on hand and bank (incl. Paystack) at the end of a date,
 	 * from the same journal as the Book of Accounts. Cached 10 minutes.
 	 */
+	/**
+	 * 1.145.2 one-time fix (owner, 13 Dec 2026): 21 website orders paid into the M-Pesa till were booked as
+	 * Paystack or Cash. Sets the paid-by mark to M-Pesa (till) only when the order's payment code is the
+	 * expected till code and it is still booked as card/cash. Paid date and code are kept. Log in the option.
+	 */
+	public static function fix_1452_orders() {
+		if ( get_option( 'nurax_fix_1452_orders' ) || ! current_user_can( 'manage_options' ) || ! function_exists( 'wc_get_order' ) ) {
+			return;
+		}
+		$want = array( 2577 => 'UKO323CL3F', 2578 => 'UKOPM3TU0X', 2579 => 'UKOMZ3E38D', 2580 => 'UKO2C3JMNV', 2583 => 'UKPI93F16T', 2584 => 'UKP323GRFP', 2589 => 'UKG3P2XEQU', 2597 => 'UKKM42M8SP', 2598 => 'UKO2C3JB5K', 2621 => 'UKSTW7MOPX', 2609 => 'UKQE24S6LA', 2610 => 'UKQ883LWRG', 2611 => 'UKQK53M5X2', 2612 => 'UKQ033TAX2', 2613 => 'UKQMP3ZJIY', 2614 => 'UKRR83U5AM', 2615 => 'UKRJR3TZPH', 2616 => 'UKRTL4ZGL5', 2617 => 'UKR6I3WC7I', 2618 => 'UKRDY3P5KP', 2619 => 'UKR133IUKR' );
+		$log  = array();
+		foreach ( $want as $no => $code ) {
+			$o = wc_get_order( $no );
+			if ( ! $o || (string) $o->get_order_number() !== (string) $no ) {
+				$log[] = '#' . $no . ': not found - skipped';
+				continue;
+			}
+			$ref = self::norm_ref( (string) ( $o->get_meta( '_nura_paid_ref' ) ? $o->get_meta( '_nura_paid_ref' ) : ( $o->get_meta( '_nura_pay_ref' ) ? $o->get_meta( '_nura_pay_ref' ) : $o->get_transaction_id() ) ) );
+			$was = self::order_method( $o );
+			if ( $ref !== $code ) {
+				$log[] = '#' . $no . ': code is ' . ( $ref ? $ref : 'empty' ) . ', expected ' . $code . ' - skipped';
+				continue;
+			}
+			if ( ! in_array( $was, array( 'card', 'cash' ), true ) ) {
+				$log[] = '#' . $no . ': already ' . $was . ' - left';
+				continue;
+			}
+			$on = self::paid_on( $o );
+			$o->update_meta_data( '_nura_paid_method', 'mpesa' );
+			if ( ! (string) $o->get_meta( '_nura_paid_on' ) ) {
+				$o->update_meta_data( '_nura_paid_on', $on );
+			}
+			$o->add_order_note( 'Books: paid by changed from ' . self::methods()[ $was ] . ' to M-Pesa (till) - ' . $code . ' is on the till statement (till reconciliation 13 Dec 2026).' );
+			$o->save();
+			$log[] = '#' . $no . ': ' . $was . ' -> mpesa (' . $code . ', paid ' . $on . ')';
+		}
+		update_option( 'nurax_fix_1452_orders', array( 'at' => current_time( 'mysql' ), 'log' => $log ), false );
+	}
+
 	public static function cash_balances( $to ) {
 		$key = 'nurax_cashbal_' . md5( $to . '|' . get_option( 'nurax_ledger_seq_pv' ) . '|' . get_option( 'nurax_ledger_seq_rv' ) );
 		$hit = get_transient( $key );
 		if ( is_array( $hit ) ) {
 			return $hit;
 		}
-		$out = array( 'till' => 0.0, 'cash' => 0.0, 'bank' => 0.0, 'total' => 0.0 );
+		$out = array( 'till' => 0.0, 'shop' => 0.0, 'cash' => 0.0, 'bank' => 0.0, 'total' => 0.0 );
 		$fr  = gmdate( 'Y-m-01', strtotime( $to ) );
 		list( $pf, $pt, $pl ) = self::prior_period( $fr, $to );
 		$book = self::book_data( $fr, $to, '', $pf, $pt, $pl );
@@ -1576,13 +1627,15 @@ class NURAX_Desk_Accounts {
 			$v = (float) $j['dr'] - (float) $j['cr'];
 			if ( 1020 === (int) $j['code'] ) {
 				$out['till'] += $v;
+			} elseif ( 1025 === (int) $j['code'] ) {
+				$out['shop'] += $v;
 			} elseif ( 1010 === (int) $j['code'] ) {
 				$out['cash'] += $v;
 			} elseif ( in_array( (int) $j['code'], array( 1030, 1040 ), true ) ) {
 				$out['bank'] += $v;
 			}
 		}
-		$out['total'] = $out['till'] + $out['cash'] + $out['bank'];
+		$out['total'] = $out['till'] + $out['shop'] + $out['cash'] + $out['bank'];
 		set_transient( $key, $out, 10 * MINUTE_IN_SECONDS );
 		return $out;
 	}
@@ -1820,7 +1873,7 @@ class NURAX_Desk_Accounts {
 			array( 'Gross profit', $r['gross'], $r['revenue'] > 0 ? 'Margin ' . self::pct( $r['gross'], $r['revenue'] ) : 'Starts with your first sale', $r['gross'] >= 0 ? 'is-pos' : 'is-neg' ),
 			array( 'Expenses', $exp_total, 'Running ' . self::m( $r['opex'] ) . ' | Set-up ' . self::m( $r['setup'] ), '' ),
 			array( $r['net'] >= 0 ? 'Profit' : 'Loss', $r['net'], ( $r['revenue'] > 0 ? 'Net margin ' . self::pct( $r['net'], $r['revenue'] ) : 'After all costs' ) . ' | ' . $plabel . ' ' . self::m( $rp['net'] ), $r['net'] >= 0 ? 'is-pos' : 'is-neg' ),
-			array( 'Money at ' . date_i18n( 'j M', strtotime( $to ) ), $bal['total'], 'Till ' . self::m( $bal['till'] ) . ' | Cash ' . self::m( $bal['cash'] ) . ' | Bank ' . self::m( $bal['bank'] ), '' ),
+			array( 'Money at ' . date_i18n( 'j M', strtotime( $to ) ), $bal['total'], 'Till ' . self::m( $bal['till'] ) . ( abs( $bal['shop'] ) > 0.004 ? ' | Shop no. ' . self::m( $bal['shop'] ) : '' ) . ' | Cash ' . self::m( $bal['cash'] ) . ' | Bank ' . self::m( $bal['bank'] ), '' ),
 		) as $g ) {
 			echo '<div class="na-gc ' . esc_attr( $g[3] ) . '"><small>' . esc_html( $g[0] ) . '</small><b>' . esc_html( self::m( $g[1] ) ) . '</b><em>' . esc_html( $g[2] ) . '</em></div>';
 		}

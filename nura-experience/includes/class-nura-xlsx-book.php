@@ -322,7 +322,7 @@ class NURAX_Xlsx_Book {
 		$nca  = $bgroup( array( 1500, 1300 ), '' );
 		$ncat = $brow( 'Total non-current assets', '', self::sumrows( $nca, 'C' ), self::sumrows( $nca, 'D' ), self::S_TOT, self::S_TOT_M );
 		$bsec( 'Current assets' );
-		$ca  = $bgroup( array( 1100, 1200, 1250, 1010, 1020, 1030, 1040 ), '' ); // 1.145.1: staff float 1250 is a current asset.
+		$ca  = $bgroup( array( 1100, 1200, 1250, 1010, 1020, 1025, 1030, 1040 ), '' ); // 1.145.1: staff float 1250 is a current asset.
 		$cat = $brow( 'Total current assets', '', self::sumrows( $ca, 'C' ), self::sumrows( $ca, 'D' ), self::S_TOT, self::S_TOT_M );
 		$ta  = $brow( 'TOTAL ASSETS', '', 'C' . $ncat . '+C' . $cat, 'D' . $ncat . '+D' . $cat, self::S_NET, self::S_NET_M );
 		$r++;
@@ -348,7 +348,7 @@ class NURAX_Xlsx_Book {
 		/* ---------------- Cash flows ---------------- */
 		list( $xml, $merge, $r ) = self::header( $biz, 'Statement of Cash Flows', array(
 			'For the period ' . self::fmtd( $book['from'] ) . ' to ' . self::fmtd( $book['to'] ) . ' (comparative: ' . self::fmtd( $book['pfrom'] ) . ' to ' . self::fmtd( $book['pto'] ) . '). Direct method (IAS 7). KES.',
-			'Cash and cash equivalents = cash on hand, M-Pesa till, bank and Paystack (card / online M-Pesa) balances.',
+			'Cash and cash equivalents = cash on hand, M-Pesa till, shop M-Pesa number, bank and Paystack (card / online M-Pesa) balances.',
 		), 'D' );
 		$h    = $r;
 		$xml .= '<row r="' . $h . '" ht="32" customHeight="1">' . self::t( 'A' . $h, self::S_HEAD, 'LINE ITEM' ) . self::e( 'B' . $h, self::S_HEAD ) . self::t( 'C' . $h, self::S_HEAD_R, strtoupper( $cl ) . "\nKES" ) . self::t( 'D' . $h, self::S_HEAD_R, strtoupper( $pl ) . "\nKES" ) . '</row>';

@@ -2,6 +2,11 @@
 
 Last updated: 13 Dec 2026. Read this with [AGENTS.md](AGENTS.md) before changing anything, so finished work is not redone.
 
+## UPDATE 2026-12-13 (2:20 pm) - 1.144.0 checked live; Accounts + Excel redesign started
+
+- Live check after install (public pages, cache-busted): Wig Installation shows `wig-installation-nura.jpg` in **Studio Services**; Wig Cap shows `wig-cap-nura.jpg` in **Wig Care**; the product page has the date/time picker, terms tick box and "Book and pay"; `GET /wp-json/nurax/v1/install-times?date=2026-12-14` returns 09:00-19:00 every 30 minutes, Sunday 20 Dec and today (Sunday) return none. A paid test booking has not been placed yet.
+- Next release 1.145.0 = Accounts page + every Excel download redesigned. Spec and audit: [docs/ACCOUNTS-REDESIGN.md](docs/ACCOUNTS-REDESIGN.md). Build in that order: shared writer rules -> Monthly business report (new) -> Accounts page At a glance + Downloads panel -> Book of Accounts "Read me first".
+
 ## UPDATE 2026-12-13 (2 pm) - nura-experience 1.144.0: Wig Installation booked and paid online + service images
 
 - New `includes/class-nura-install-booking.php` (NURAX_Install_Booking), loaded after mpesa-recon. Applies to the product with slug `wig-installation` (ID 2575; more via filter `nurax_install_product_ids`). Off: `add_filter( 'nurax_install_booking', '__return_false' );`.

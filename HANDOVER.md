@@ -9,6 +9,15 @@ Last updated: 13 Dec 2026, 6:40 pm. Read this with [AGENTS.md](AGENTS.md) before
 - Search Console validations started 13 Dec, re-checked 6:40 pm: **404s - Pending 33, Failed 0** (no Passed counter shown yet); **Product snippets - Passed 0, Pending 12, Failed 0, Other 0**. Nothing failed, nothing to fix; check again from about 20 Dec.
 - The sections below are dated updates, newest first.
 
+## UPDATE 2026-12-13 (9:05 pm) - Search Console "Request indexing" errors investigated; Bing index check
+
+- **Confirmed (Search Console, read-only + one test):** URL-prefix property https://nurabeauty.co.ke/, account is Owner and verified; Manual actions and Security issues: none. One test Request indexing on /product/kinky-headband-wig/ (already indexed) failed with the same "Oops! Something went wrong ... try again later" - no "Quota exceeded" message, so the error is the request tool itself, not a page or permission problem. Crawl stats (90 days to 11 Dec): 15,872 requests, avg 612 ms, 93% 200, 4% 404, 2% 301, <1% 5xx; host status "had problems in the past" - server-connectivity failures of 0.6-6.3% on many days 26 Sep - 31 Oct, acceptable since.
+- **Confirmed (live, 13 Dec):** robots.txt, sitemap index and the four pages answer 200 to Googlebot in 0.26-0.7 s, no X-Robots-Tag on pages, "index" meta, self canonical; the Nairobi buying guide is in page-sitemap.xml and linked from the home page, the Wigs category and /wig-shop-nairobi-cbd/. Search Console live test: "URL is available to Google - Page can be indexed".
+- **Discrepancy:** URL Inspection now says the buying guide is "URL is unknown to Google" with "No referring sitemaps detected", although it is in the sitemap (read 12-13 Dec) - Google's inspection data lags; it has never been crawled.
+- **Likely (not proven):** a Search Console request-submission fault or throttling (widely reported in Sep-Nov 2026; quota errors say "Quota exceeded"); the guide waits in Google's crawl queue because of low crawl priority (new page, many archive URLs, past connectivity failures). Not supported: permissions, penalties, robots/noindex, current server errors.
+- **Bing (13 Dec):** all four pages "Indexed successfully" (guide last crawled 16 Nov, Human Hair Bob 8 Dec, 4x4 Loose Wave 26 Nov, Kinky Headband 7 Dec); nothing needed submitting. Sitemap Success, 131 URLs, 0 errors; IndexNow working (Rank Math). Bing flags Human Hair Bob's meta description length (part of the 18 long descriptions found 13 Dec).
+- Scheduled: retry Request indexing on 14 Dec; full en-US cache recheck on 16 Dec.
+
 ## UPDATE 2026-12-13 (8:10 pm) - 1.148.0 live check; Google Business Profile updates applied
 
 - **1.148.0 live (LiteSpeed purged):** home, /installation/ and /human-hair-wig-care-guide/ parse with 0 JSON-LD errors; the Google Maps place URL is in sameAs of #organization and #studio; 0 "en-US" left; WebSite name "NURA Beauty"; no WordPress-user Person nodes; the care guide's BlogPosting author is #organization; home has the 15-term DefinedTermSet; /installation/ has the installation Service (KES 1,000, provider #studio).

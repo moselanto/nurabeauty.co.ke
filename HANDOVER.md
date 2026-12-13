@@ -2,6 +2,16 @@
 
 Last updated: 13 Dec 2026. Read this with [AGENTS.md](AGENTS.md) before changing anything, so finished work is not redone.
 
+## UPDATE 2026-12-13 (2:30 pm) - nura-experience 1.145.0: Accounts page + Excel redesign (branch release-1.145.0)
+
+Follows docs/ACCOUNTS-REDESIGN.md and the owner-approved mock-up (Town doc "Monthly business report - mock-up for approval").
+- `class-nura-xlsx.php` (every one-sheet download): row 5 "AT A GLANCE" strip (records + total of each money column, up to four), column headings in plain case instead of capitals, a "How to read" line under the footer.
+- New `NURAX_Xlsx_Book::send_monthly( $m, $path )` + `NURAX_Desk_Accounts::monthly_data( $from, $to, $label )` + download `admin-post.php?action=nurax_acc_csv&sheet=monthly&fmt=xlsx`. Sheets: Summary (5 KPI cards, money in/out by payment method with Net formula, expenses by category with share, top 10 products with profit/margin formulas and "Buying price missing"/"Sourced" notes, owed and open items, stock bought line), Sales (date paid, order, customer, channel, items, paid by, code, amount, cost "-" when unknown, gross profit formula), Expenses (opex + setup + cost-of-sales vouchers), Stock bought, Sourced sales (from the Sourcing table, profit/margin formulas), Notes. Every table has an At a glance strip, frozen headings, filter, live SUM totals. Book sales rows now carry `items`.
+- Accounts page: header keeps only "+ Record payment or income"; six At a glance cards (Sales, Cost of goods sold, Gross profit, Expenses, Profit/Loss, Money at period end = till + cash + bank from the journal via `cash_balances( $to )`, cached 10 min); one Downloads box (Monthly business report / Detailed lists: P&L, Payments & receipts, Profit by product, CSV / Accountant's book). Tabs renamed: Overview, Payments & receipts (Profit by product, Where the money goes, M-Pesa statement, Staff float unchanged).
+- Book of Accounts: new first sheet "Read me first" - six key figures in plain words (formulas into the P&L, financial position, cash flows and unpaid orders sheets), the three balance checks, and what each sheet is for.
+- Tests (offline, PHP 8.3.14 with WordPress stubs): built Monthly report (full + empty period), Book of Accounts and a one-sheet list; recalculated in LibreOffice; no formula errors; Read me first checks show "Balanced". Accounts page itself not rendered offline (needs WordPress) - check live after install.
+- Not done (spec "out of scope"): charts, PDF versions. Mock-up rows "Qty / Buying price each" on Stock bought are folded into the Item text (vouchers do not store qty separately).
+
 ## UPDATE 2026-12-13 (2:20 pm) - 1.144.0 checked live; Accounts + Excel redesign started
 
 - Live check after install (public pages, cache-busted): Wig Installation shows `wig-installation-nura.jpg` in **Studio Services**; Wig Cap shows `wig-cap-nura.jpg` in **Wig Care**; the product page has the date/time picker, terms tick box and "Book and pay"; `GET /wp-json/nurax/v1/install-times?date=2026-12-14` returns 09:00-19:00 every 30 minutes, Sunday 20 Dec and today (Sunday) return none. A paid test booking has not been placed yet.

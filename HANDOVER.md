@@ -5,9 +5,16 @@ Last updated: 13 Dec 2026, 6:40 pm. Read this with [AGENTS.md](AGENTS.md) before
 ## START HERE - state at 13 Dec 2026, 6:40 pm (for the next agent)
 
 - **Next steps, waiting items and priorities: [docs/NEXT-STEPS.md](docs/NEXT-STEPS.md).** Read it before starting work.
-- Live: plugin **nura-experience 1.146.2** (1.147.0 GA4 release installed; **1.148.0** structured-data release built 7:25 pm, waiting for install), parent theme 1.161.50, child theme 1.0.2. Unreleased: branch `release-1.145.4` (six backdated till sales, waiting for products).
+- Live: plugin **nura-experience 1.146.2** (1.147.0 GA4 release installed; **1.148.0** structured-data release installed and verified 8:10 pm), parent theme 1.161.50, child theme 1.0.2. Unreleased: branch `release-1.145.4` (six backdated till sales, waiting for products).
 - Search Console validations started 13 Dec, re-checked 6:40 pm: **404s - Pending 33, Failed 0** (no Passed counter shown yet); **Product snippets - Passed 0, Pending 12, Failed 0, Other 0**. Nothing failed, nothing to fix; check again from about 20 Dec.
 - The sections below are dated updates, newest first.
+
+## UPDATE 2026-12-13 (8:10 pm) - 1.148.0 live check; Google Business Profile updates applied
+
+- **1.148.0 live (LiteSpeed purged):** home, /installation/ and /human-hair-wig-care-guide/ parse with 0 JSON-LD errors; the Google Maps place URL is in sameAs of #organization and #studio; 0 "en-US" left; WebSite name "NURA Beauty"; no WordPress-user Person nodes; the care guide's BlogPosting author is #organization; home has the 15-term DefinedTermSet; /installation/ has the installation Service (KES 1,000, provider #studio).
+- **Google Business Profile (owner's instruction 13 Dec, via browser):** description replaced with the update-pack text (pay on delivery only within 5 km of the CBD; Lipa Mdogo Mdogo); "Same-Day Nairobi Delivery" service wording replaced; 15 products added with photo, category, description, price and product link (Human Hair Bob 7,000; Bob 4,000; SDD Bob 9,500; Bob Wavy 7,000; Water Curl Pixie 3,499; Luxury Fibre Bone Straight Frontal 4,500; 4x4 Bone Straight Closure 3,500; Luxury Body Wave 4,500; Black Jerry Curl 9,000; 12 Inch Jerry Curls 9,000; Loose Wave Frontal 3,500; Semi Human Closure 1,800; Latisha Headband 3,000; 2x2 Minky Closure 2,500; Wig Installation 1,000) - Google's product form has no "Order online" button choice or "from" price label; old listing "16 Inch Jerry Curl Human Hair Lace Front Wig" deleted; first weekly post (week of 14 Dec, Christmas installs, Book button to /book-appointment/) published. Review link: https://g.page/r/CcTVDWXtc_boEAE/review (added to the WhatsApp review messages in the owner's update pack).
+- **Not possible:** a separate booking / appointment link - this profile shows no Bookings or Appointment-links field.
+- **Not changed (waiting for the owner's answers):** holiday hours, attributes, opening date, service area, VIP At-Home price, general profile photos (logo/cover/interior shots must be taken first). Posts for later weeks are added by hand each Monday (Google cannot schedule them).
 
 ## UPDATE 2026-12-13 (7:25 pm) - nura-experience 1.148.0: structured-data upgrades
 

@@ -8,7 +8,7 @@ Last updated: 13 Dec 2026, 6:40 pm (Nairobi), by Town assistant (Nestor). Read t
 
 | Component | Live version | Notes |
 |---|---|---|
-| Plugin `nura-experience/` | **1.147.0** live; **1.148.0** built 13 Dec (structured data), waiting for install | Zips are built from `main`. |
+| Plugin `nura-experience/` | **1.148.0** live (13 Dec, verified) | Zips are built from `main`. | Zips are built from `main`. |
 | Parent theme `nura-beauty/` | 1.161.50 | Unchanged since 28 Nov. |
 | Child theme `nura-beauty-child/` | 1.0.2 (active) | Unchanged. |
 | Branch `release-1.145.4` | not released | Six backdated till sales; waiting for the owner's product list (see 3.1). |
@@ -37,7 +37,7 @@ If an item fails: open it, run URL Inspection > Test live URL (always with LiteS
 6. **Buying prices:** 21 December items (48 all-time, KSh 68,649 of sales) have no buying price, so profit is overstated (NURA Desk > Accounts > Profit by product).
 7. **Prepaid rent 44,000:** months not set on the Accounts page.
 8. **Wig Installation test booking** the owner paid online was not found - order number or M-Pesa code needed.
-9. **Google Business Profile:** a ready-to-paste update pack (Town document, not in the repo) needs the owner's confirmation of holiday hours, attributes, service area and the VIP At-Home price before it is applied. Then post weekly from 14 Dec.
+9. **Google Business Profile - partly applied 13 Dec (description, delivery wording, 15 products, first post, review link; see HANDOVER 8:10 pm). Still needs the owner's answers: holiday hours, attributes, opening date, service area, VIP At-Home price; plus real photos and the weekly posts.** Original note: a ready-to-paste update pack (Town document, not in the repo) needs the owner's confirmation of holiday hours, attributes, service area and the VIP At-Home price before it is applied. Then post weekly from 14 Dec.
 
 ## 4. Ready to build next (no owner input needed)
 

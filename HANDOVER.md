@@ -1,6 +1,13 @@
 # HANDOVER.md - current state for the next developer / AI agent
 
-Last updated: 13 Dec 2026. Read this with [AGENTS.md](AGENTS.md) before changing anything, so finished work is not redone.
+Last updated: 13 Dec 2026, 6:40 pm. Read this with [AGENTS.md](AGENTS.md) before changing anything, so finished work is not redone.
+
+## START HERE - state at 13 Dec 2026, 6:40 pm (for the next agent)
+
+- **Next steps, waiting items and priorities: [docs/NEXT-STEPS.md](docs/NEXT-STEPS.md).** Read it before starting work.
+- Live: plugin **nura-experience 1.146.2**, parent theme 1.161.50, child theme 1.0.2. Unreleased: branch `release-1.145.4` (six backdated till sales, waiting for products).
+- Search Console validations started 13 Dec, re-checked 6:40 pm: **404s - Pending 33, Failed 0** (no Passed counter shown yet); **Product snippets - Passed 0, Pending 12, Failed 0, Other 0**. Nothing failed, nothing to fix; check again from about 20 Dec.
+- The sections below are dated updates, newest first.
 
 ## UPDATE 2026-12-13 (6:35 pm) - 1.146.2 live; Product snippets validation started
 
@@ -142,7 +149,7 @@ Follows docs/ACCOUNTS-REDESIGN.md and the owner-approved mock-up (Town doc "Mont
 
 - **Live versions:** plugin `nura-experience` **1.141.0** (installed by the owner 10 Dec). Theme unchanged at 1.161.50. Releases this week: 1.139.0 (secure My Account sign-in + restored staff 2FA/private login address that the 8 Dec commit had dropped), 1.140.0 ("Email me a sign-in code"), 1.141.0 ("Cash deposited to the till" category). Details in the entries below.
 - **Sign-in checked live:** /wp-login.php and /wp-admin/ return 404 signed-out; the "Email me a sign-in code" button and `/my-account/?nura_code_login=1` work; staff sign-in with password + authenticator code works (via /my-account/ too).
-- **Staff login address:** /nurastaff/ was retired on 28 Nov; the current random address is shown in NURA Desk > Settings > Staff sign-in (stored in option `nurax_login_slug`). Do NOT write it in this public repo. The owner was given it again on 10 Dec. /my-account/ also works for staff.
+- **Staff login address:** [staff login address - not in this public repo] was retired on 28 Nov; the current random address is shown in NURA Desk > Settings > Staff sign-in (stored in option `nurax_login_slug`). Do NOT write it in this public repo. The owner was given it again on 10 Dec. /my-account/ also works for staff.
 - **Books 1-10 Dec:** orders #2642-#2660 and vouchers PV-0053 (corrected), PV-0064 to PV-0094 and RV-0001 are entered and checked against the till statement. Full tables, what is still unmatched and the owner questions still open: [docs/operations-log-2026-12.md](docs/operations-log-2026-12.md). The owner said he will go through the open lines one by one - do not guess them.
 - **Rules learned this session:** money paid to the shop M-Pesa *number* (not the till) never appears on the till statement - note it on the order/voucher instead. Till payouts to the owner's own phones (254794..., 0714..., 254703...) are usually the owner paying suppliers or costs on the shop's behalf - ask what each was for. Cash paid into the till = "Cash deposited to the till" (not income). Split payments that cover several orders are noted on the orders; the statement checker will still flag them - do not book them twice.
 - **Known gaps / next code work:** (1) order screen cannot add custom/sourced items with a buying price, so custom wigs go in as fee lines without stock or cost; (2) no "Loans to staff/owner" category (PV-0088 sits in Staff float); (3) the M-Pesa statement checker cannot match one code across several orders or several codes on one order.
@@ -186,7 +193,7 @@ Follows docs/ACCOUNTS-REDESIGN.md and the owner-approved mock-up (Town doc "Mont
 
 ## UPDATE 28 Nov 2026 14:30 EAT (Ray) - wp-admin work today (no code): staff login address, 26-27 Nov books
 
-- **Private staff login address changed** (NURA Desk > Settings > Staff sign-in) from the guessable /nurastaff/ to a random address. The address is NOT recorded in this public repo: it is in option `nurax_login_slug`, was e-mailed to admin_email (care@nurabeauty.co.ke) and the owner has it. Verified signed-out: new address serves the login form (no-store, noindex); /nurastaff/, /wp-login.php, /wp-admin/, /login, /admin, /dashboard return 404.
+- **Private staff login address changed** (NURA Desk > Settings > Staff sign-in) from the guessable [staff login address - not in this public repo] to a random address. The address is NOT recorded in this public repo: it is in option `nurax_login_slug`, was e-mailed to admin_email (care@nurabeauty.co.ke) and the owner has it. Verified signed-out: new address serves the login form (no-store, noindex); [staff login address - not in this public repo], /wp-login.php, /wp-admin/, /login, /admin, /dashboard return 404.
 - **Authenticator app status:** the only administrator/shop manager account is `moses` (Owner / admin), app Set up. No shop manager accounts exist yet; new ones are forced to set up the app on first sign-in.
 - Staff sign-in guide for staff (Town document, private) covers app setup, offline backup codes, keeping the address private, lock-out steps. It deliberately omits the address.
 - Books for 26-27 Nov entered (orders #2609-#2619, vouchers PV-0055-PV-0063, PV-0059 reclassified to Owner capital in): details in `docs/operations-log-2026-11.md`.

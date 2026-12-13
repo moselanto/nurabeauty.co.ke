@@ -9,12 +9,14 @@ Rules for developers and AI coding agents changing the NURA Beauty store code.
 | `nura-beauty/` | Parent theme: templates, WooCommerce styling, booking page, SEO, security headers, branded login | Appearance > Themes |
 | `nura-beauty-child/` | Child theme (active on the live site); small overrides only | Appearance > Themes |
 | `nura-experience/` | Plugin: NURA Desk back office, WhatsApp ordering, AI stylist and wig finder, loyalty, marketing, security | Plugins |
-| `docs/` | Images and screenshots used by the README | - |
+| `docs/` | NEXT-STEPS, SEO audit, operations log, accounts design, images used by the README | - |
 | `*.md` | README, PRD, architecture, security audit, this file | - |
 
 Live site: https://nurabeauty.co.ke (WordPress + WooCommerce, Kenya, KES, Africa/Nairobi time).
 
-**Start with [HANDOVER.md](HANDOVER.md)** - current versions, what was already shipped, server settings and open items.
+**Start with [docs/NEXT-STEPS.md](docs/NEXT-STEPS.md)** (what to do next, what is waiting on Google or the owner), then [HANDOVER.md](HANDOVER.md) - current versions, what was already shipped, server settings and open items.
+
+**This repository is public:** never commit the staff login address, passwords, API secrets, account security details or customer phone numbers.
 
 ## 2. Golden rules
 

@@ -1,12 +1,12 @@
 # NURA Beauty - project status and next steps
 
-Last updated: 13 Dec 2026 by Town assistant (Nestor). Read this first, then `HANDOVER.md` (version table, release rows, session log) and `README.md`.
+Last updated: 13 Dec 2026, 6:40 pm by Town assistant (Nestor). **Next steps: [docs/NEXT-STEPS.md](docs/NEXT-STEPS.md).** Read this first, then `HANDOVER.md` (version table, release rows, session log) and `README.md`.
 
 ## Live versions
 | Component | Version | Notes |
 |---|---|---|
 | Theme `nura-beauty/` (parent) | **1.161.50** (28 Nov; GA4 Google tag loads immediately, only the Ads AW- loader stays delayed; commit eaf05cb) | Child theme `nura-beauty-child` is the active theme. Always upload the parent with "Replace current with uploaded". |
-| Plugin `nura-experience/` | **1.145.0** (live since 13 Dec; Accounts At a glance cards + Downloads box, Monthly business report, Book of Accounts "Read me first"). 1.142.0 money held for others, 1.143.0 sourced costs in profit + Receive new stock, 1.144.0 Wig Installation booked online | NURA Desk back office, WhatsApp orders, AI stylist, bookings, accounts/P&L, M-Pesa statement, Stock, staff sign-in, customer sign-in hardening. See HANDOVER for the open Book of Accounts 11,500 balance item. |
+| Plugin `nura-experience/` | **1.146.2** (live since 13 Dec). 1.145.x Accounts redesign, staff float, shop-number / owner's-money payment methods, till reconciliation entries; 1.146.0-1.146.2 Phase 1 search fixes (see docs/SEO-AUDIT-2026-12-13.md). Unreleased branch `release-1.145.4` (backdated till sales). | NURA Desk back office, WhatsApp orders, AI stylist, bookings, accounts/P&L, M-Pesa statement, Stock, staff sign-in, customer sign-in hardening. Books balance (13 Dec). |
 
 ## How a release is done (the working method)
 1. Edit in the repo, run `php -l` on every changed file.
@@ -34,12 +34,17 @@ Last updated: 13 Dec 2026 by Town assistant (Nestor). Read this first, then `HAN
 - Care products returns: unopened, original packaging, within 48 hours; opened care products can't be returned (hygiene).
 - Product slugs never change on renames (Rank Math follows titles). Old supplier names live in `nura_pai_alt_names()` (schema alternateName, llms.txt).
 
+## Done (13 Dec 2026)
+- **Accounts (plugin 1.145.0-1.145.3):** Accounts page cards + Downloads, Monthly business report, Accountant's book "Read me first", staff float in the book, payment methods "Shop M-Pesa number" (1025) and "Owner's own money" (3000), Paystack payout and till-correction categories, 21 website orders moved to the till, one-time till reconciliation (58 vouchers re-tagged, opening balance, payouts, corrections). Books balance; till 55,408.98 in the books vs 70,978.98 on the statement - the gap is the unbooked items listed in docs/NEXT-STEPS.md section 3.
+- **Search (plugin 1.146.0-1.146.2):** audit in docs/SEO-AUDIT-2026-12-13.md; Curly wigs indexed (3 products), retired product redirects, archive Product schema removed, priceValidUntil, robots rules, bundle button, popular-links band. Bing verified + IndexNow for products. Search Console validations for 404s and Product snippets started (pending).
+- **Business rule (owner, 13 Dec):** Lipa Mdogo Mdogo = **50% deposit**, balance within 1 or 2 weeks, wigs from KSh 7,000 (FAQ corrected). Pay on delivery (cash or M-Pesa) only within 5 km of Nairobi CBD.
+
 ## Done (9-10 Dec 2026)
-- **Security (plugin 1.139.0-1.140.0):** the 8 Dec commit had dropped the staff sign-in module from the loader; restored. My Account: one generic login error, silent lost-password answer, password needed to turn off two-step, other devices signed out on password change, "Email me a sign-in code" for customers. All checked live. Staff login address: see NURA Desk > Settings > Staff sign-in (not in this repo); /nurastaff/ was retired 28 Nov.
+- **Security (plugin 1.139.0-1.140.0):** the 8 Dec commit had dropped the staff sign-in module from the loader; restored. My Account: one generic login error, silent lost-password answer, password needed to turn off two-step, other devices signed out on password change, "Email me a sign-in code" for customers. All checked live. Staff login address: see NURA Desk > Settings > Staff sign-in (not in this repo);
 - **Books 1-10 Dec:** orders #2642-#2660 and vouchers PV-0053 (corrected), PV-0064-PV-0094, RV-0001 entered and checked against the till statement (1 Nov-9 Dec). Plugin 1.141.0 adds "Cash deposited to the till". Full detail and open lines: docs/operations-log-2026-12.md.
 
 ## Done (27-28 Nov 2026)
-- **Staff sign-in (plugin 1.137.0-1.137.1):** authenticator app required for administrators and shop managers; private login address. 28 Nov: address changed from /nurastaff/ to a random one (kept out of this public repo; owner has it, e-mailed to admin_email). Old address, /wp-login.php and /wp-admin/ return 404 signed-out. Only staff account: `moses` (admin), app set up; no shop managers yet. Emergency switches: `NURAX_LOGIN_SLUG_OFF`, `NURAX_STAFF_2FA_OFF` in wp-config.php.
+- **Staff sign-in (plugin 1.137.0-1.137.1):** authenticator app required for administrators and shop managers; private login address. 28 Nov: address changed from [staff login address - not in this public repo] to a random one (kept out of this public repo; owner has it, e-mailed to admin_email). Old address, /wp-login.php and /wp-admin/ return 404 signed-out. Only staff account: `moses` (admin), app set up; no shop managers yet. Emergency switches: `NURAX_LOGIN_SLUG_OFF`, `NURAX_STAFF_2FA_OFF` in wp-config.php.
 - **M-Pesa statement charges (plugin 1.138.0, installed 28 Nov):** the charges card now adds up all M-Pesa charges vouchers in the statement period (Paystack/card/bank fees excluded). 11-28 Nov statement: green, KSh 449.35 in PV-0049 + PV-0061 + PV-0062 + PV-0063.
 - **Books 26-27 Nov:** orders #2609-#2619, vouchers PV-0055-PV-0063 (see docs/operations-log-2026-11.md).
 - Speed/analytics 27-28 Nov: block-cart script trim, contrast fixes, Add to Bag black and gold, one Google Ads loader (1.137.2), GA4 tag immediate (theme 1.161.50). Check GA4 sessions vs Search Console clicks in the week after 28 Nov.

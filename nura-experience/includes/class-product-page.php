@@ -263,16 +263,15 @@ class NURAX_Product_Page {
 					$total += (float) wc_get_price_to_display( $p );
 				}
 			}
-			$url = wp_nonce_url(
-				add_query_arg( 'nura_bundle', implode( ',', $bundle ), get_permalink( $product->get_id() ) ),
-				'nura_bundle',
-				'nura_bundle_nonce'
-			);
 			echo '<div class="nura-bundle-bar">';
 			echo '<span class="nura-bundle-bar__txt">' . esc_html__( 'Add the full care set to your cart', 'nura-experience' ) . '</span>';
-			echo '<a class="nura-btn nura-btn--gold nura-bundle-bar__btn" rel="nofollow" href="' . esc_url( $url ) . '">'
+			// 1.146.0: a form button (POST), not a link, so crawlers never follow it (the nonce made a new URL every time).
+			echo '<form class="nura-bundle-bar__form" method="post" action="' . esc_url( get_permalink( $product->get_id() ) ) . '">';
+			echo '<input type="hidden" name="nura_bundle" value="' . esc_attr( implode( ',', $bundle ) ) . '">';
+			wp_nonce_field( 'nura_bundle', 'nura_bundle_nonce', false );
+			echo '<button type="submit" class="nura-btn nura-btn--gold nura-bundle-bar__btn">'
 				. esc_html( sprintf( /* translators: 1: item count, 2: total price */ __( 'Add %1$d items to cart', 'nura-experience' ), count( $bundle ) ) )
-				. ' <span class="nura-bundle-bar__price">' . wp_kses_post( wc_price( $total ) ) . '</span></a>';
+				. ' <span class="nura-bundle-bar__price">' . wp_kses_post( wc_price( $total ) ) . '</span></button></form>';
 			echo '</div>';
 		}
 
@@ -286,7 +285,8 @@ class NURAX_Product_Page {
 	 * discount rather than a fabricated number.
 	 */
 	public function handle_bundle() {
-		if ( empty( $_GET['nura_bundle'] ) || ! function_exists( 'WC' ) || ! WC()->cart ) {
+		$req = ! empty( $_POST['nura_bundle'] ) ? $_POST : $_GET; // phpcs:ignore WordPress.Security.NonceVerification -- verified below.
+		if ( empty( $req['nura_bundle'] ) || ! function_exists( 'WC' ) || ! WC()->cart ) {
 			return;
 		}
 		// Crawlers and expired or missing nonces never touch the cart: send
@@ -294,7 +294,7 @@ class NURAX_Product_Page {
 		// the canonical page instead of a cart redirect or a stale variant.
 		$ua    = isset( $_SERVER['HTTP_USER_AGENT'] ) ? (string) wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) : '';
 		$bot   = '' === $ua || (bool) preg_match( '/bot|crawl|spider|slurp|mediapartners|facebookexternalhit|bingpreview|lighthouse|headless/i', $ua );
-		$valid = isset( $_GET['nura_bundle_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['nura_bundle_nonce'] ) ), 'nura_bundle' );
+		$valid = isset( $req['nura_bundle_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $req['nura_bundle_nonce'] ) ), 'nura_bundle' );
 		if ( $bot || ! $valid ) {
 			$clean = is_singular( 'product' ) ? get_permalink( get_queried_object_id() ) : home_url( remove_query_arg( array( 'nura_bundle', 'nura_bundle_nonce' ), wp_unslash( $_SERVER['REQUEST_URI'] ?? '/' ) ) );
 			if ( $clean ) {
@@ -304,7 +304,7 @@ class NURAX_Product_Page {
 			}
 			return;
 		}
-		$ids = array_filter( array_map( 'absint', explode( ',', sanitize_text_field( wp_unslash( $_GET['nura_bundle'] ) ) ) ) );
+		$ids = array_filter( array_map( 'absint', explode( ',', sanitize_text_field( wp_unslash( $req['nura_bundle'] ) ) ) ) );
 		$added = 0;
 		foreach ( $ids as $id ) {
 			$p = wc_get_product( $id );

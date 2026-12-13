@@ -157,3 +157,7 @@
 .nurax-checkout .nura-btn{display:block;text-align:center;width:100%;box-sizing:border-box;}
 .nurax-msg .nura-btn.nurax-checkout__wa,.nurax-msg a.nura-btn.nurax-checkout__wa:visited{background:#25D366 !important;background-color:#25D366 !important;color:#fff !important;border:1px solid #25D366 !important;}
 .nurax-msg .nura-btn.nurax-checkout__wa:hover,.nurax-msg .nura-btn.nurax-checkout__wa:focus{background:#1ebe5b !important;background-color:#1ebe5b !important;color:#fff !important;border-color:#1ebe5b !important;}
+
+/* 1.146.0 bundle bar button (form) */
+.nura-bundle-bar__form{display:inline;margin:0}
+.nura-bundle-bar__btn{border:0;cursor:pointer;font:inherit}

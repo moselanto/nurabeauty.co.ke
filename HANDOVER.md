@@ -2,6 +2,18 @@
 
 Last updated: 13 Dec 2026. Read this with [AGENTS.md](AGENTS.md) before changing anything, so finished work is not redone.
 
+## UPDATE 2026-12-13 (3 pm) - nura-experience 1.145.1: Accountant's book balances (staff float) + M-Pesa till investigation
+
+- `class-nura-xlsx-book.php`: staff float 1250 added to Financial position current assets; "Staff float given" / "Staff float returned" added to Cash flows operating activities. Test: the live December book was rebuilt from its own journal (540 lines) with the fixed code and recalculated in LibreOffice - all three checks "Balanced", cash 243,655.02 negative = the Accounts page card exactly, no formula errors.
+- Till investigation (live December journal vs till statement 1 Nov-12 Dec, `MPESA_Statement_2026-11-01_to_2026-12-12_1207531`): books till 1020 = debits 167,150 - credits 455,918.02 = (288,768.02). Statement: opening 319 (3 Nov), in 230,233, out 159,573.02 incl. charges, closing **70,978.98** on 12 Dec (not 55,700 - that was a mid-statement balance). Gap 359,747.
+  - Confirmed 1: Accounts posts every "Paid by: M-Pesa" voucher to the till (method mpesa -> 1020). 71 vouchers, KSh 299,789, carry no till code (their M-Pesa codes are not on the till statement): 69,000 dated 1 Nov before the till's first transaction (PV-0001 rent 22,000, PV-0002 rent advance 44,000, PV-0003 lease 3,000), PV-0035 opening stock 81,575, shop fit-out/set-up (PV-0006 to PV-0023 etc.), Nov stock, and Dec 15,334 (e.g. PV-0100 6,000, PV-0081 2,550). Paid from another M-Pesa line or the owner's money; owner capital recorded is only 1,500.
+  - Confirmed 2: 21 website orders paid into the till were booked as Paystack (10 orders, 16,300: #2577, #2578, #2579, #2580, #2583, #2584, #2589, #2597, #2598, #2621) or Cash (11 orders, 18,900: #2609-#2619, 26-27 Nov). Their codes are on the till statement.
+  - Confirmed 3: 18,220 of till receipts are not in the books at all (the open unmatched list: owner top-ups 120, Weddy 300, Co-op/Joy 900, Jacinta 400, Carizone 5,000, Terry 5,500, Hadassah 4,500, Ochieng 1,000, Nancy 500); three till payments are not in the books (400, 700, 530).
+  - Likely 4: 14,463 of Paystack payouts into the till (13, 23, 24 Nov; checker "Likely match" to #2272/#2520/#2555) never recorded as money moving from Paystack (1040, now +30,763) to the till.
+  - Minor: opening 319 on the till not in the books.
+  - After 1-4 and the opening 319 the till would be about 77,600 vs 70,979 on the statement: about 6,600 still to trace line by line (likely split/partial payments such as #2659's 1,000 paid to the shop number but booked to the till, and M-Pesa charge differences).
+  - Corrections proposed to the owner (not made): owner capital (or new "Owner's own money" / "Shop M-Pesa number" payment methods) for the 71 vouchers; change payment method to M-Pesa on the 21 orders; a "Paystack payout to till" transfer for 14,463 (needs a small new category); owner capital 319 on 3 Nov; classify the unmatched receipts/payments.
+
 ## UPDATE 2026-12-13 (2:35 pm) - 1.145.0 RELEASED (installed live, merged into main)
 
 - Owner installed 1.145.0 and purged the cache on 13 Dec; branch `release-1.145.0` merged into main (same files, main had not moved since the branch was made).

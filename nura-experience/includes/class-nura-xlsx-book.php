@@ -322,7 +322,7 @@ class NURAX_Xlsx_Book {
 		$nca  = $bgroup( array( 1500, 1300 ), '' );
 		$ncat = $brow( 'Total non-current assets', '', self::sumrows( $nca, 'C' ), self::sumrows( $nca, 'D' ), self::S_TOT, self::S_TOT_M );
 		$bsec( 'Current assets' );
-		$ca  = $bgroup( array( 1100, 1200, 1010, 1020, 1030, 1040 ), '' );
+		$ca  = $bgroup( array( 1100, 1200, 1250, 1010, 1020, 1030, 1040 ), '' ); // 1.145.1: staff float 1250 is a current asset.
 		$cat = $brow( 'Total current assets', '', self::sumrows( $ca, 'C' ), self::sumrows( $ca, 'D' ), self::S_TOT, self::S_TOT_M );
 		$ta  = $brow( 'TOTAL ASSETS', '', 'C' . $ncat . '+C' . $cat, 'D' . $ncat . '+D' . $cat, self::S_NET, self::S_NET_M );
 		$r++;
@@ -850,7 +850,7 @@ class NURAX_Xlsx_Book {
 	/** Cash-flow lines by activity (the tags written on journal cash lines). */
 	public static function cf_lines() {
 		return array(
-			'Operating activities' => array( 'Receipts from customers', 'Refunds paid to customers', 'Other income received', 'Paid to suppliers for stock and cost of sales', 'Operating expenses paid', 'Rent paid in advance', 'Set-up costs paid', 'Money received for others', 'Money passed on to others' ),
+			'Operating activities' => array( 'Receipts from customers', 'Refunds paid to customers', 'Other income received', 'Paid to suppliers for stock and cost of sales', 'Operating expenses paid', 'Rent paid in advance', 'Set-up costs paid', 'Money received for others', 'Money passed on to others', 'Staff float given', 'Staff float returned' ),
 			'Investing activities' => array( 'Furniture and equipment bought', 'Refundable deposits paid' ),
 			'Financing activities' => array( 'Owner capital introduced', 'Owner drawings' ),
 		);

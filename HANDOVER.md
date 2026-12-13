@@ -2,6 +2,13 @@
 
 Last updated: 13 Dec 2026. Read this with [AGENTS.md](AGENTS.md) before changing anything, so finished work is not redone.
 
+## UPDATE 2026-12-13 (6:20 pm) - 1.146.0 live check; nura-experience 1.146.1; FAQ deposit 50%
+
+- Live check after 1.146.0 (cache-busted requests): robots.txt has the 1.146.0 block; product Offers carry priceValidUntil 2027-12-31 (Human Hair Bob: 42 of 42 offers); **Curly wigs** now has 3 products (Black Jerry Curl 265, 12 Inch Jerry Curls 255, Human Hair Water Curl Pixie 396 - checked in wp-admin), is "index", has its canonical and is in product_cat-sitemap.xml; /product/jerry-curl-18-inches-wig/, /product/jerry-curl-16-inches-wig/ and /index.php//product/jerry-curls-22-wig/ 301 to the Jerry curl category; popular-links band on the home page; bundle button: a fresh guest POST went 302 to /cart/ and the cart held Wig Cap, ASTYLSST Texture Spray and Luodais No5 Curl Keeper (throwaway guest cart).
+- **Not fixed by 1.146.0:** /brand/nura-beauty/ still had 12 bare Product items. On shop/taxonomy pages WooCommerce uses `woocommerce_structured_data_product_limited`, not `woocommerce_structured_data_product`. **1.146.1** hooks the same handler to the limited filter. After install: check the brand page, then Search Console > Product snippets > Validate fix.
+- Search Console: 404 "Start new validation" run 13 Dec (Pending 33, Failed 0). Product snippets validation deliberately not started until 1.146.1 is live.
+- **Lipa Mdogo Mdogo:** owner confirmed **50% deposit** (13 Dec). FAQ page (WordPress page content, not in the repo) edited in wp-admin to: "Yes – Lipa Mdogo Mdogo on wigs from KSh 7,000: pay a 50% deposit to reserve your wig, then clear the balance within 1 or 2 weeks with no interest and no extra fees." Page cache purged; live shows 50%. This now matches the terms page, llms.txt, product pages, theme `nura_lmm_settings` (min 7000, deposit 50, weeks 1-2) and the Swahili pages.
+
 ## UPDATE 2026-12-13 (6:05 pm, later) - Bing Webmaster verified, IndexNow on for products, Business Profile update pack
 
 - **Bing Webmaster Tools:** https://nurabeauty.co.ke/ verified on 13 Dec by "Import from Google Search Console" (site had been pending since 17 Oct). Sitemap https://nurabeauty.co.ke/sitemap_index.xml imported (status Processing, 0 errors). No meta tag or file was added.

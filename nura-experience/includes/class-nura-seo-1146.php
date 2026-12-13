@@ -41,6 +41,8 @@ class NURAX_SEO_1146 {
 		add_action( 'wp_trash_post', array( __CLASS__, 'remember_removed' ) );
 		add_action( 'before_delete_post', array( __CLASS__, 'remember_removed' ) );
 		add_filter( 'woocommerce_structured_data_product', array( __CLASS__, 'archive_product_markup' ), 99, 2 );
+		// 1.146.1: on shop/taxonomy pages WooCommerce uses the 'limited' markup filter instead (live check 13 Dec: the 12 items were still on /brand/nura-beauty/).
+		add_filter( 'woocommerce_structured_data_product_limited', array( __CLASS__, 'archive_product_markup' ), 99, 2 );
 		add_filter( 'rank_math/json_ld', array( __CLASS__, 'price_valid_until' ), 999, 2 );
 		add_filter( 'robots_txt', array( __CLASS__, 'robots' ), 99, 2 );
 		add_action( 'wp_footer', array( __CLASS__, 'popular_links' ), 1 );

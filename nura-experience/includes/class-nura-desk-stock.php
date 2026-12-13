@@ -74,7 +74,7 @@ class NURAX_Desk_Stock {
 		// After NURAX_Desk::menu() (priority 56) so the NURA Desk parent exists; earlier priorities
 		// register the page under the wrong hook (403 on admin.php?page=nurax-stock, menu link to /wp-admin/nurax-stock).
 		add_action( 'admin_menu', array( $this, 'menu' ), 57 );
-		foreach ( array( 'adjust', 'move', 'count', 'export', 'costs', 'stop' ) as $a ) {
+		foreach ( array( 'adjust', 'move', 'count', 'export', 'costs', 'stop', 'receive' ) as $a ) {
 			add_action( 'admin_post_nurax_stock_' . $a, array( __CLASS__, 'do_' . $a ) );
 		}
 		// Generic history of every WooCommerce stock change (orders, product edits, plans, imports).
@@ -662,7 +662,7 @@ class NURAX_Desk_Stock {
 		NURAX_Desk::header( self::PAGE, 'Stock', $acts );
 		self::msg();
 		echo '<style>.ns-t{width:100%;border-collapse:collapse;background:#fff}.ns-t th,.ns-t td{padding:8px 10px;border-bottom:1px solid #eee;text-align:left;vertical-align:top}.ns-t th{background:#111;color:#fff;font-weight:600}.ns-t td.n,.ns-t th.n{text-align:center}.ns-t tfoot td{font-weight:700;background:#FBF6EA;border-top:2px solid #C9972C}.ns-sub{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.ns-sub a{padding:6px 12px;border:1px solid #ddd;border-radius:16px;text-decoration:none;color:#111}.ns-sub a.on{background:#111;color:#C9972C;border-color:#111}.ns-out{color:#b32d2e;font-weight:600}.ns-low{color:#9C4A00;font-weight:600}.ns-in{color:#1e7a34}.ns-f{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:0 0 12px}.ns-f label{display:flex;flex-direction:column;font-size:12px;color:#555}.ns-mini{font-size:12px;color:#666}details.ns-d summary{cursor:pointer;color:#8a6516}details.ns-d form{margin-top:8px;display:grid;gap:6px;max-width:320px}details.ns-d label{display:flex;flex-direction:column;font-size:12px}@media(max-width:782px){.ns-wrap{overflow-x:auto}}</style>';
-		$tabs = array( 'list' => 'Stock list', 'count' => 'Stock-take', 'history' => 'History', 'held' => 'Held for orders' );
+		$tabs = array( 'list' => 'Stock list', 'receive' => 'Receive new stock', 'count' => 'Stock-take', 'history' => 'History', 'held' => 'Held for orders' );
 		if ( current_user_can( 'manage_options' ) && self::see_cost() ) {
 			$tabs['costs'] = 'Opening buying prices';
 		}
@@ -671,7 +671,9 @@ class NURAX_Desk_Stock {
 			echo '<a class="' . ( $k === $tab ? 'on' : '' ) . '" href="' . esc_url( NURAX_Desk::url( self::PAGE, array( 'tab' => $k ) ) ) . '">' . esc_html( $l ) . '</a>';
 		}
 		echo '</nav><div class="ns-wrap">';
-		if ( 'count' === $tab ) {
+		if ( 'receive' === $tab ) {
+			self::screen_receive();
+		} elseif ( 'count' === $tab ) {
 			self::screen_count();
 		} elseif ( 'history' === $tab ) {
 			self::screen_history();
@@ -699,6 +701,9 @@ class NURAX_Desk_Stock {
 			'qty'     => array( 'error', 'Please enter a valid number of pieces.' ),
 			'short'   => array( 'error', 'There are not enough pieces at that place to move.' ),
 			'item'    => array( 'error', 'That item does not track stock.' ),
+			'received' => array( 'success', 'New stock added. Pieces, buying prices and History are updated; the payment is in Accounts if you ticked it.' ),
+			'nolines'  => array( 'error', 'Add at least one item with the number of pieces received.' ),
+			'dupref'   => array( 'error', 'That M-Pesa / bank code is already used in Accounts. Check the code, or untick "Record the payment".' ),
 		);
 		if ( isset( $map[ $m ] ) ) {
 			echo '<div class="notice notice-' . esc_attr( $map[ $m ][0] ) . ' is-dismissible"><p>' . esc_html( $map[ $m ][1] ) . '</p></div>';
@@ -934,6 +939,115 @@ class NURAX_Desk_Stock {
 			}
 			wp_die( esc_html__( 'Sorry, you are not allowed to change stock.', 'nura-experience' ) );
 		}
+	}
+
+	/**
+	 * 1.143.0: Receive new stock - one simple form for a supplier delivery. Each line adds pieces to an
+	 * item (History reason "Goods received from supplier"), optionally saves its buying price, and the
+	 * whole delivery can be recorded as one "Stock bought" payment voucher in Accounts.
+	 */
+	private static function screen_receive() {
+		if ( ! self::can_change() ) {
+			echo '<p>You do not have permission to change stock.</p>';
+			return;
+		}
+		$rows = self::rows();
+		$cost = self::see_cost();
+		$opts = '<option value="">Choose an item...</option>';
+		foreach ( $rows as $r ) {
+			$opts .= '<option value="' . (int) $r['id'] . '" data-cost="' . esc_attr( $r['cost'] ) . '">' . esc_html( $r['product'] . ( $r['colour'] ? ' - ' . $r['colour'] : '' ) . ' (now ' . (int) $r['shelf'] . ')' ) . '</option>';
+		}
+		echo '<style>.nr-card{background:#fff;border:1px solid #eee;border-radius:12px;padding:18px;max-width:980px}.nr-card h2{margin:0 0 4px;font-size:18px}.nr-card p.nr-lead{margin:0 0 14px;color:#555}.nr-t{width:100%;border-collapse:collapse}.nr-t th{background:#111;color:#C9972C;text-align:left;padding:8px;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}.nr-t td{padding:6px 8px;border-bottom:1px solid #f0f0f0}.nr-t select{width:100%;max-width:420px}.nr-t input{width:100%}.nr-t .nr-n{width:90px}.nr-t .nr-m{width:130px;text-align:right}.nr-tot{font-weight:700;text-align:right;padding:10px 8px;background:#FBF6EA;border-top:2px solid #C9972C}.nr-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0}.nr-g label{display:flex;flex-direction:column;font-size:12px;color:#555;gap:4px}.nr-ck{display:flex;gap:8px;align-items:center;margin:6px 0 14px}.nr-help{font-size:12px;color:#666;margin-top:10px}</style>';
+		echo '<div class="nr-card"><h2>Receive new stock</h2><p class="nr-lead">Use this when a supplier delivery arrives. Pick each item, enter how many pieces came in and what you paid for each. Stock, buying prices and History update together, and the payment can go straight into Accounts.</p>';
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" id="nr-form">';
+		wp_nonce_field( 'nurax_stock_receive' );
+		echo '<input type="hidden" name="action" value="nurax_stock_receive">';
+		echo '<table class="nr-t"><thead><tr><th>Item and colour</th><th class="nr-n">Pieces</th>' . ( $cost ? '<th class="nr-m">Buying price each (KSh)</th><th class="nr-m">Line total</th>' : '' ) . '</tr></thead><tbody>';
+		for ( $i = 0; $i < 8; $i++ ) {
+			echo '<tr><td><select name="l[' . $i . '][id]" class="nr-item">' . $opts . '</select></td><td><input type="number" min="0" step="1" name="l[' . $i . '][qty]" class="nr-n nr-qty" inputmode="numeric"></td>';
+			if ( $cost ) {
+				echo '<td><input type="number" min="0" step="0.01" name="l[' . $i . '][cost]" class="nr-m nr-cost" inputmode="decimal"></td><td class="nr-m nr-line">-</td>';
+			}
+			echo '</tr>';
+		}
+		echo '</tbody>' . ( $cost ? '<tfoot><tr><td colspan="3" class="nr-tot">Delivery total</td><td class="nr-tot" id="nr-total">KSh 0</td></tr></tfoot>' : '' ) . '</table>';
+		echo '<div class="nr-g"><label>Supplier<input type="text" name="supplier" maxlength="120" placeholder="e.g. Soraki Cosmetics"></label>';
+		echo '<label>Date received<input type="date" name="date" value="' . esc_attr( current_time( 'Y-m-d' ) ) . '"></label>';
+		if ( $cost ) {
+			echo '<label>Paid by<select name="method"><option value="mpesa">M-Pesa</option><option value="cash">Cash</option><option value="bank">Bank transfer</option><option value="other">Other</option></select></label>';
+			echo '<label>M-Pesa / bank code<input type="text" name="ref" maxlength="40" placeholder="e.g. ULBKN5ZZNZ" style="text-transform:uppercase"></label>';
+		}
+		echo '<label>Note (optional)<input type="text" name="note" maxlength="200"></label></div>';
+		if ( $cost && class_exists( 'NURAX_Desk_Accounts' ) ) {
+			echo '<label class="nr-ck"><input type="checkbox" name="voucher" value="1" checked> Record the payment in Accounts as one "Stock bought" voucher (untick if it is already recorded, or not paid yet)</label>';
+		}
+		echo '<button class="button button-primary button-hero">Add to stock</button>';
+		echo '<p class="nr-help">Only items that track stock are listed. A wig you sold without having it in the shop belongs on the till as a sourced item, not here. Leave the buying price empty to keep the one already saved.</p>';
+		echo '</form></div>';
+		if ( $cost ) {
+			echo '<script>(function(){var f=document.getElementById("nr-form");if(!f)return;function fmt(n){return "KSh "+Math.round(n).toLocaleString("en-KE");}function sum(){var t=0;f.querySelectorAll("tbody tr").forEach(function(tr){var q=parseFloat(tr.querySelector(".nr-qty").value)||0,c=parseFloat(tr.querySelector(".nr-cost").value)||0,l=q*c;tr.querySelector(".nr-line").textContent=l?fmt(l):"-";t+=l;});document.getElementById("nr-total").textContent=fmt(t);}f.addEventListener("input",sum);f.addEventListener("change",function(e){if(e.target.classList.contains("nr-item")){var o=e.target.selectedOptions[0],c=e.target.closest("tr").querySelector(".nr-cost");if(c&&!c.value&&o&&o.dataset.cost){c.value=o.dataset.cost;}}sum();});})();</script>';
+		}
+	}
+
+	public static function do_receive() {
+		self::guard_change( 'nurax_stock_receive' );
+		$in    = wp_unslash( $_POST ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$cost  = self::see_cost();
+		$lines = array();
+		foreach ( isset( $in['l'] ) && is_array( $in['l'] ) ? $in['l'] : array() as $l ) {
+			$p   = self::managed( isset( $l['id'] ) ? absint( $l['id'] ) : 0 );
+			$qty = isset( $l['qty'] ) ? absint( $l['qty'] ) : 0;
+			if ( ! $p || $qty < 1 ) {
+				continue;
+			}
+			$c       = $cost && isset( $l['cost'] ) && '' !== trim( (string) $l['cost'] ) ? max( 0, round( (float) $l['cost'], 2 ) ) : null;
+			$lines[] = array( $p, min( 9999, $qty ), $c );
+		}
+		if ( ! $lines ) {
+			self::back( 'nolines', 'receive' );
+		}
+		$supplier = isset( $in['supplier'] ) ? mb_substr( sanitize_text_field( $in['supplier'] ), 0, 120 ) : '';
+		$date     = isset( $in['date'] ) && NURAX_Desk::valid_date( sanitize_text_field( $in['date'] ) ) ? sanitize_text_field( $in['date'] ) : current_time( 'Y-m-d' );
+		$note     = isset( $in['note'] ) ? mb_substr( sanitize_text_field( $in['note'] ), 0, 200 ) : '';
+		$method   = isset( $in['method'] ) && in_array( $in['method'], array( 'mpesa', 'cash', 'bank', 'other' ), true ) ? $in['method'] : 'mpesa';
+		$ref      = isset( $in['ref'] ) ? mb_substr( strtoupper( preg_replace( '/[^A-Za-z0-9\-]/', '', (string) $in['ref'] ) ), 0, 40 ) : '';
+		$voucher  = $cost && ! empty( $in['voucher'] ) && class_exists( 'NURAX_Desk_Accounts' );
+		global $wpdb;
+		if ( $voucher && '' !== $ref && (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . NURAX_Desk_Accounts::table() . ' WHERE deleted = 0 AND ref = %s', $ref ) ) ) { // phpcs:ignore WordPress.DB
+			self::back( 'dupref', 'receive' );
+		}
+		$txn = $voucher ? NURAX_Desk_Accounts::next_txn( false ) : '';
+		$now = current_time( 'mysql' );
+		foreach ( $lines as $ln ) {
+			list( $p, $qty, $c ) = $ln;
+			$id   = (int) $p->get_id();
+			$held = self::reserved_for( $id );
+			list( $b, $a ) = self::set_stock( $p, $qty, 'increase' );
+			self::log( $id, $a - $b, $b, $a, 'manual', array( 'reason' => 'received', 'ref' => $txn ? $txn : $ref, 'note' => trim( ( $supplier ? 'From ' . $supplier . '. ' : '' ) . $note ) ) );
+			self::rebalance( $id, $a + $held, '' );
+			if ( null !== $c && $c > 0 ) {
+				update_post_meta( $id, '_nura_cost', wc_format_decimal( $c ) );
+			}
+			if ( $txn && null !== $c && $c > 0 ) {
+				$wpdb->insert( NURAX_Desk_Accounts::table(), array( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+					'txn'         => $txn,
+					'entry_date'  => $date,
+					'category'    => 'stock',
+					'description' => mb_substr( self::item_name( $p ) . ' x ' . $qty . ' @ ' . NURAX_Desk::money( $c ), 0, 190 ),
+					'amount'      => round( $c * $qty, 2 ),
+					'method'      => $method,
+					'ref'         => $ref,
+					'payee'       => $supplier,
+					'note'        => trim( 'Received on Stock > Receive new stock. ' . $note ),
+					'created'     => $now,
+					'created_by'  => get_current_user_id(),
+				) );
+			}
+			if ( class_exists( 'NURAX_Staff' ) ) {
+				NURAX_Staff::log( 'stock', 'Stock received: ' . self::item_name( $p ) . ' +' . $qty . ( $supplier ? ' from ' . $supplier : '' ) . ( $txn ? ' (' . $txn . ')' : '' ), array( 'object' => 'product', 'object_id' => $id ) );
+			}
+		}
+		self::back( 'received', 'receive' );
 	}
 
 	public static function do_adjust() {

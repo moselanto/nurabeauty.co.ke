@@ -611,6 +611,38 @@ class NURAX_Desk_Accounts {
 		echo '</section>';
 	}
 
+	/**
+	 * 1.143.0: buying cost of sourced items that are not catalogue product lines - custom (fee) lines the
+	 * till marked "sourced", and Sourcing rows for this sale that no order line carries (for example a
+	 * sourced wig recorded on NURA Desk > Sourcing after the sale). Each: name, qty, rev, cost.
+	 */
+	public static function extra_sourced( $o ) {
+		$out    = array();
+		$linked = false;
+		foreach ( $o->get_items( 'line_item' ) as $it ) {
+			$sv = $it->get_meta( '_nura_sourced', true );
+			if ( is_array( $sv ) && ! empty( $sv['cost'] ) ) {
+				$linked = true;
+			}
+		}
+		foreach ( $o->get_items( 'fee' ) as $it ) {
+			$sv = $it->get_meta( '_nura_sourced', true );
+			if ( is_array( $sv ) && ! empty( $sv['cost'] ) ) {
+				$q      = max( 1, (int) ( isset( $sv['qty'] ) ? $sv['qty'] : 1 ) );
+				$out[]  = array( 'name' => $it->get_name(), 'qty' => $q, 'rev' => (float) $it->get_total(), 'cost' => (float) $sv['cost'] * $q );
+				$linked = true;
+			}
+		}
+		if ( ! $linked && class_exists( 'NURAX_Desk_Source' ) && NURAX_Desk_Source::ready() ) {
+			global $wpdb;
+			foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT item, qty, unit_cost, unit_price FROM ' . NURAX_Desk_Source::table() . ' WHERE order_id = %d', $o->get_id() ) ) as $r ) { // phpcs:ignore WordPress.DB
+				$q     = max( 1, (int) $r->qty );
+				$out[] = array( 'name' => (string) $r->item, 'qty' => $q, 'rev' => (float) $r->unit_price * $q, 'cost' => (float) $r->unit_cost * $q );
+			}
+		}
+		return $out;
+	}
+
 	public static function sales( $from, $to ) {
 		$key = 'nurax_acc_v4_' . md5( $from . $to . '|' . (int) get_option( 'nurax_acc_gen', 0 ) );
 		$hit = get_transient( $key );
@@ -693,6 +725,19 @@ class NURAX_Desk_Accounts {
 						}
 					}
 					unset( $row );
+				}
+				// 1.143.0: sourced custom lines and Sourcing rows carry their buying cost into profit.
+				foreach ( self::extra_sourced( $o ) as $x ) {
+					$k = 'src' . md5( $x['name'] );
+					if ( ! isset( $out['products'][ $k ] ) ) {
+						$out['products'][ $k ] = array( 'name' => $x['name'], 'id' => 0, 'qty' => 0, 'rev' => 0.0, 'cost' => 0.0, 'missing' => 0, 'sourced' => 0 );
+					}
+					$out['products'][ $k ]['qty']     += $x['qty'];
+					$out['products'][ $k ]['rev']     += $x['rev'];
+					$out['products'][ $k ]['cost']    += $x['cost'];
+					$out['products'][ $k ]['sourced'] += $x['qty'];
+					$out['units']                     += $x['qty'];
+					$out['cost']                      += $x['cost'];
 				}
 			}
 		}
@@ -1059,6 +1104,9 @@ class NURAX_Desk_Accounts {
 					} else {
 						$cost += $unit * $qty;
 					}
+				}
+				foreach ( self::extra_sourced( $o ) as $x ) { // 1.143.0: sourced custom lines / Sourcing rows.
+					$cost += $x['cost'];
 				}
 				$post( $date, $no, 'Cost of sale', 'Buying price of items sold on ' . $no, array( array( 5000, $cost, 0 ), array( 1100, 0, $cost ) ) );
 				$sales[] = array( 'date' => $date, 'no' => $no, 'channel' => $pos ? 'In-shop till' : 'Website', 'name' => $name, 'method' => $methods[ $m ], 'ref' => $ref, 'goods' => $goods, 'ship' => $ship, 'refund' => $refund, 'cost' => $miss && 0.0 === $cost ? null : $cost );

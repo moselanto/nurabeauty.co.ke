@@ -509,11 +509,342 @@ class NURAX_Xlsx_Book {
 		}
 		$cover = self::sheet( $xml, array( 32, 28, 20, 20 ), $merge, 'D', $r, 0, $biz, 'Book of Accounts' );
 
-		$out = array( array( 'Cover', $cover ) );
+		/* ---------------- 1.145.0 Read me first ---------------- */
+		list( $xml, $merge, $r ) = self::header( $biz, 'Read me first', array(
+			'This workbook is the full double-entry record for your accountant. You do not need to read every sheet - this page gives the key figures in plain words.',
+			'Period: ' . self::fmtd( $book['from'] ) . ' - ' . self::fmtd( $book['to'] ) . ' (' . $cl . ').  Change the period on the Cover sheet and every figure here updates.',
+		), 'D' );
+		$xml    .= '<row r="' . $r . '" ht="26" customHeight="1">' . self::t( 'A' . $r, self::S_HEAD, 'In plain words' ) . self::e( 'B' . $r, self::S_HEAD ) . self::t( 'C' . $r, self::S_HEAD_R, 'KES' ) . self::t( 'D' . $r, self::S_HEAD, 'What it means' ) . '</row>';
+		$merge[] = 'A' . $r . ':B' . $r;
+		$r++;
+		foreach ( array(
+			array( 'Money from sales', $PL . 'C' . $revtot, 'Everything customers paid for in the period (till, website, WhatsApp), after refunds.' ),
+			array( 'Profit after buying the goods', $PL . 'C' . $gp, 'Sales minus the buying price of what was sold (gross profit).' ),
+			array( 'Profit after all costs', $PL . 'C' . $net, 'What the business earned after rent, wages, delivery and every other cost. A negative number is a loss.' ),
+			array( 'Money in till, cash and bank', $CF . 'C' . $clos, 'Cash the business holds at the end of the period.' ),
+			array( 'Everything the business owns', $SFP . 'C' . $ta, 'Cash, stock, equipment, deposits and rent paid ahead.' ),
+			array( 'Orders not yet paid', "'Unpaid orders'!F" . $unpaid_tot, 'Ordered but not paid - not counted as sales until they are paid.' ),
+		) as $k ) {
+			$xml    .= '<row r="' . $r . '" ht="30" customHeight="1">' . self::t( 'A' . $r, self::S_KPI, $k[0] ) . self::e( 'B' . $r, self::S_KPI ) . self::f( 'C' . $r, self::S_NET_M, $k[1] ) . self::t( 'D' . $r, self::S_MUTED, $k[2] ) . '</row>';
+			$merge[] = 'A' . $r . ':B' . $r;
+			$r++;
+		}
+		$r++;
+		$xml    .= '<row r="' . $r . '" ht="22" customHeight="1">' . self::t( 'A' . $r, self::S_SEC, 'Are the books balanced?' ) . '</row>';
+		$merge[] = 'A' . $r . ':D' . $r;
+		$r++;
+		foreach ( array(
+			array( 'Debits equal credits', "'Trial balance'!B" . $tbchk ),
+			array( 'Assets equal equity + liabilities', $SFP . 'B' . $sfpchk ),
+			array( 'Cash flow agrees to cash held', $CF . 'B' . $cfchk ),
+		) as $c ) {
+			$xml    .= '<row r="' . $r . '">' . self::t( 'A' . $r, self::S_LINE, $c[0] ) . self::e( 'B' . $r, self::S_LINE ) . self::f( 'C' . $r, self::S_TXT, $c[1] ) . '</row>';
+			$merge[] = 'A' . $r . ':B' . $r;
+			$merge[] = 'C' . $r . ':D' . $r;
+			$r++;
+		}
+		$r++;
+		$xml    .= '<row r="' . $r . '" ht="22" customHeight="1">' . self::t( 'A' . $r, self::S_SEC, 'What each sheet is for' ) . '</row>';
+		$merge[] = 'A' . $r . ':D' . $r;
+		$r++;
+		foreach ( array(
+			array( 'Cover', 'Change the period dates here. Key figures and balance checks.' ),
+			array( 'Profit or loss', 'Income and costs for the period, compared with the period before.' ),
+			array( 'Financial position', 'What the business owns and owes at the end of the period (balance sheet).' ),
+			array( 'Cash flows', 'Where cash came from and went.' ),
+			array( 'Trial balance', 'Every account in one list - used by the accountant to check the books.' ),
+			array( 'Journal', 'Every transaction as debits and credits. All other sheets are calculated from here.' ),
+			array( 'Accounts', 'The list of account codes with balances.' ),
+			array( 'Sales register', 'Every paid sale with payment method, code, cost and gross profit.' ),
+			array( 'Unpaid orders', 'Orders waiting for payment.' ),
+			array( 'Notes', 'How the figures were prepared.' ),
+		) as $c ) {
+			$xml    .= '<row r="' . $r . '">' . self::t( 'A' . $r, self::S_LINE, $c[0] ) . self::e( 'B' . $r, self::S_LINE ) . self::t( 'C' . $r, self::S_MUTED, $c[1] ) . '</row>';
+			$merge[] = 'A' . $r . ':B' . $r;
+			$merge[] = 'C' . $r . ':D' . $r;
+			$r++;
+		}
+		$readme = self::sheet( $xml, array( 30, 6, 18, 70 ), $merge, 'D', $r, 0, $biz, 'Read me first' );
+
+		$out = array( array( 'Read me first', $readme ), array( 'Cover', $cover ) );
 		foreach ( array( 'Profit or loss', 'Financial position', 'Cash flows', 'Trial balance', 'Journal', 'Accounts', 'Sales register', 'Unpaid orders', 'Notes' ) as $nm ) {
 			$out[] = array( $nm, $sheets[ $nm ] );
 		}
 		return NURAX_Xlsx_Statement::zip_send( $out, $biz, 'book-of-accounts_' . $book['from'] . '_to_' . $book['to'], $path );
+	}
+
+	/* ------------------------------------------------------------ 1.145.0 Monthly business report */
+
+	/**
+	 * Owner-friendly workbook: Summary, Sales, Expenses, Stock bought, Sourced sales, Notes.
+	 *
+	 * @param array  $m    from NURAX_Desk_Accounts::monthly_data().
+	 * @param string $path write to a file instead of streaming (tests).
+	 */
+	public static function send_monthly( $m, $path = '' ) {
+		if ( ! class_exists( 'ZipArchive' ) || ! class_exists( 'NURAX_Xlsx_Statement' ) ) {
+			return false;
+		}
+		$biz    = $m['biz'];
+		$p      = $m['pnl'];
+		$period = 'Period: ' . self::fmtd( $m['from'] ) . ' - ' . self::fmtd( $m['to'] ) . ' (' . $m['label'] . ')  |  Prepared ' . ( function_exists( 'wp_date' ) ? wp_date( 'j M Y, H:i' ) : gmdate( 'j M Y, H:i' ) ) . ' by NURA Desk  |  Kenya Shillings (KES)';
+		$money  = function ( $v ) {
+			return ( $v < 0 ? '(KSh ' . number_format( abs( $v ) ) . ')' : 'KSh ' . number_format( (float) $v ) );
+		};
+		$cols = function ( $n ) {
+			return chr( 64 + $n );
+		};
+		/* A table: header, rows, TOTAL row with SUM on money columns. $c = [ [label, kind, width], ... ]. */
+		$table = function ( &$xml, &$r, &$merge, $c, $rows, $total_label = 'TOTAL' ) use ( $cols ) {
+			$h = $r;
+			$x = '<row r="' . $h . '" ht="30" customHeight="1">';
+			foreach ( $c as $i => $col ) {
+				$x .= self::t( $cols( $i + 1 ) . $h, in_array( $col[1], array( 'money', 'int', 'pct', 'fprofit', 'fmargin', 'fnet' ), true ) ? self::S_HEAD_R : self::S_HEAD, $col[0] );
+			}
+			$xml .= $x . '</row>';
+			$r++;
+			$first = $r;
+			foreach ( $rows as $row ) {
+				$x = '<row r="' . $r . '">';
+				foreach ( $c as $i => $col ) {
+					$ref = $cols( $i + 1 ) . $r;
+					$v   = isset( $row[ $i ] ) ? $row[ $i ] : '';
+					switch ( $col[1] ) {
+						case 'date':
+							$x .= $v ? self::n( $ref, self::S_DATE, self::serial( $v ) ) : self::e( $ref, self::S_DATE );
+							break;
+						case 'money':
+						case 'int':
+							$x .= ( null === $v || '' === $v ) ? self::t( $ref, self::S_MUTED, '-' ) : self::n( $ref, 'money' === $col[1] ? self::S_MONEY : self::S_INT, $v );
+							break;
+						case 'pct':
+							$x .= self::n( $ref, self::S_PCT, $v );
+							break;
+						case 'fnet': // $v = [ in col, out col ].
+							$x .= self::f( $ref, self::S_MONEY, $v[0] . $r . '-' . $v[1] . $r );
+							break;
+						case 'fprofit': // $v = [ sales col, cost col ].
+							$x .= self::f( $ref, self::S_MONEY, 'IF(ISNUMBER(' . $v[1] . $r . '),' . $v[0] . $r . '-' . $v[1] . $r . ',"")' );
+							break;
+						case 'fmargin': // $v = [ sales col, profit col ].
+							$x .= self::f( $ref, self::S_PCT, 'IF(AND(ISNUMBER(' . $v[1] . $r . '),' . $v[0] . $r . '<>0),' . $v[1] . $r . '/' . $v[0] . $r . ',"")' );
+							break;
+						case 'muted':
+							$x .= self::t( $ref, self::S_MUTED, (string) $v );
+							break;
+						default:
+							$x .= self::t( $ref, self::S_TXT, (string) $v );
+					}
+				}
+				$xml .= $x . '</row>';
+				$r++;
+			}
+			$last = $r - 1;
+			if ( ! $rows ) {
+				$xml    .= '<row r="' . $r . '">' . self::t( 'A' . $r, self::S_MUTED, 'No records for this period.' ) . '</row>';
+				$merge[] = 'A' . $r . ':' . $cols( count( $c ) ) . $r;
+				$r++;
+				return array( $h, $first, $first );
+			}
+			$x = '<row r="' . $r . '" ht="24" customHeight="1">';
+			foreach ( $c as $i => $col ) {
+				$cl  = $cols( $i + 1 );
+				$ref = $cl . $r;
+				if ( 0 === $i ) {
+					$x .= self::t( $ref, self::S_TOT, $total_label );
+				} elseif ( in_array( $col[1], array( 'money', 'fprofit', 'fnet' ), true ) ) {
+					$x .= self::f( $ref, self::S_TOT_M, 'SUM(' . $cl . $first . ':' . $cl . $last . ')' );
+				} elseif ( 'fmargin' === $col[1] && isset( $rows[0][ $i ] ) ) {
+					$sc = $rows[0][ $i ][0];
+					$pc = $rows[0][ $i ][1];
+					$x .= self::f( $ref, self::S_TOT_P, 'IF(' . $sc . $r . '<>0,' . $pc . $r . '/' . $sc . $r . ',"")' );
+				} else {
+					$x .= self::e( $ref, self::S_TOT );
+				}
+			}
+			$xml .= $x . '</row>';
+			$r++;
+			return array( $h, $first, $last );
+		};
+		$strip = function ( &$xml, &$r, &$merge, $text, $last ) {
+			$xml    .= '<row r="' . $r . '" ht="26" customHeight="1">' . self::t( 'A' . $r, self::S_SEC, 'AT A GLANCE    ' . $text ) . '</row>';
+			$merge[] = 'A' . $r . ':' . $last . $r;
+			$r      += 2;
+		};
+		$section = function ( &$xml, &$r, &$merge, $text, $last ) {
+			$r++;
+			$xml    .= '<row r="' . $r . '" ht="22" customHeight="1">' . self::t( 'A' . $r, self::S_SEC, $text ) . '</row>';
+			$merge[] = 'A' . $r . ':' . $last . $r;
+			$r++;
+		};
+		$sheets = array();
+
+		/* ---------------- Summary ---------------- */
+		list( $xml, $merge, $r ) = self::header( $biz, 'Monthly business report - Summary', array( $period ), 'G' );
+		$section( $xml, $r, $merge, 'At a glance', 'G' );
+		$r--;
+		$r++;
+		$kp = array(
+			array( 'Sales', $p['revenue'], $p['orders'] . ' paid sale(s)' ),
+			array( 'Cost of goods sold', $p['cogs'], 'buying price of items sold' ),
+			array( 'Gross profit', $p['gross'], $p['revenue'] > 0 ? 'margin ' . round( $p['gross'] / $p['revenue'] * 100, 1 ) . '%' : 'no sales yet' ),
+			array( 'Expenses', $p['expenses'], 'running and set-up costs' ),
+			array( $p['net'] >= 0 ? 'Profit' : 'Loss', $p['net'], 'after all costs' ),
+		);
+		$a = '<row r="' . $r . '" ht="26" customHeight="1">';
+		$b = '<row r="' . ( $r + 1 ) . '" ht="30" customHeight="1">';
+		$c = '<row r="' . ( $r + 2 ) . '">';
+		foreach ( $kp as $i => $k ) {
+			$cl = $cols( $i + 1 );
+			$a .= self::t( $cl . $r, self::S_HEAD, $k[0] );
+			$b .= self::n( $cl . ( $r + 1 ), self::S_NET_M, $k[1] );
+			$c .= self::t( $cl . ( $r + 2 ), self::S_SMALL, $k[2] );
+		}
+		$xml .= $a . '</row>' . $b . '</row>' . $c . '</row>';
+		$r   += 3;
+
+		$section( $xml, $r, $merge, 'Where the money came in and went out (by payment method)', 'G' );
+		$meths = array_unique( array_merge( array_keys( (array) $m['in'] ), array_keys( (array) $m['out'] ) ) );
+		$rows  = array();
+		foreach ( $meths as $ml ) {
+			$rows[] = array( $ml, isset( $m['in'][ $ml ] ) ? $m['in'][ $ml ] : 0, isset( $m['out'][ $ml ] ) ? $m['out'][ $ml ] : 0, array( 'B', 'C' ) );
+		}
+		$table( $xml, $r, $merge, array( array( 'Payment method', 'txt' ), array( 'Money in', 'money' ), array( 'Money out', 'money' ), array( 'Net', 'fnet' ) ), $rows );
+
+		$section( $xml, $r, $merge, 'Expenses by category', 'G' );
+		$rows = array();
+		foreach ( (array) $m['bycat'] as $k => $v ) {
+			$rows[] = array( $k, $v );
+		}
+		list( , $f2, $l2 ) = $table( $xml, $r, $merge, array( array( 'Category', 'txt' ), array( 'Amount', 'money' ) ), $rows, 'Total expenses' );
+		if ( $rows ) {
+			$xml = preg_replace_callback( '/<row r="(\d+)"([^>]*)>(.*?)<\/row>/s', function ( $mm ) use ( $f2, $l2 ) {
+				$rr = (int) $mm[1];
+				if ( $rr === $f2 - 1 ) {
+					$mm[3] .= self::t( 'C' . $rr, self::S_HEAD_R, 'Share' );
+				} elseif ( $rr >= $f2 && $rr <= $l2 ) {
+					$mm[3] .= self::f( 'C' . $rr, self::S_PCT, 'IF($B$' . ( $l2 + 1 ) . '<>0,B' . $rr . '/$B$' . ( $l2 + 1 ) . ',"")' );
+				} elseif ( $rr === $l2 + 1 ) {
+					$mm[3] .= self::f( 'C' . $rr, self::S_TOT_P, 'IF(B' . $rr . '<>0,1,"")' );
+				}
+				return '<row r="' . $mm[1] . '"' . $mm[2] . '>' . $mm[3] . '</row>';
+			}, $xml );
+		}
+
+		$section( $xml, $r, $merge, 'Top 10 products (by sales)', 'G' );
+		$rows = array();
+		foreach ( (array) $m['products'] as $pp ) {
+			$miss   = ! empty( $pp['missing'] );
+			$rows[] = array( $pp['name'], (int) $pp['qty'], (float) $pp['rev'], $miss && ! $pp['cost'] ? null : (float) $pp['cost'], array( 'C', 'D' ), array( 'C', 'E' ), $miss ? 'Buying price missing' : ( ! empty( $pp['sourced'] ) ? 'Sourced' : '' ) );
+		}
+		$table( $xml, $r, $merge, array( array( 'Product', 'txt' ), array( 'Qty', 'int' ), array( 'Sales', 'money' ), array( 'Cost', 'money' ), array( 'Profit', 'fprofit' ), array( 'Margin', 'fmargin' ), array( 'Note', 'muted' ) ), $rows, 'Top 10 total' );
+
+		$section( $xml, $r, $merge, 'Owed and open items', 'G' );
+		$rows = array(
+			array( 'Owed to suppliers (sourced wigs not yet paid)', '', $m['owed'] ),
+			array( 'Orders waiting for payment (not counted as sales)', (int) $m['unpaid'][0], $m['unpaid'][1] ),
+			array( 'Items sold with no buying price (profit looks too high)', (int) $m['missing'][0], $m['missing'][1] ),
+		);
+		$xml .= '<row r="' . $r . '" ht="30" customHeight="1">' . self::t( 'A' . $r, self::S_HEAD, 'Item' ) . self::t( 'B' . $r, self::S_HEAD_R, 'Count' ) . self::t( 'C' . $r, self::S_HEAD_R, 'Amount' ) . '</row>';
+		$r++;
+		foreach ( $rows as $row ) {
+			$xml .= '<row r="' . $r . '">' . self::t( 'A' . $r, self::S_TXT, $row[0] ) . ( '' === $row[1] ? self::e( 'B' . $r, self::S_INT ) : self::n( 'B' . $r, self::S_INT, $row[1] ) ) . self::n( 'C' . $r, self::S_MONEY, $row[2] ) . '</row>';
+			$r++;
+		}
+		$r++;
+		$xml    .= '<row r="' . $r . '" ht="30" customHeight="1">' . self::t( 'A' . $r, self::S_ATTN, 'Stock bought this period: ' . $money( $p['stock'] ) . ' - not a cost until the items are sold (see the Stock bought sheet). Sourced wigs: see the Sourced sales sheet.' ) . '</row>';
+		$merge[] = 'A' . $r . ':G' . $r;
+		$sheets[] = array( 'Summary', self::sheet( $xml, array( 46, 18, 18, 18, 18, 14, 22 ), $merge, 'G', $r, 0, $biz, 'Monthly business report - Summary' ) );
+
+		/* ---------------- Sales ---------------- */
+		list( $xml, $merge, $r ) = self::header( $biz, 'Sales', array( $period, 'One row per paid sale. "-" in Cost means no buying price is saved, so profit for that sale is not known yet.' ), 'J' );
+		$st = 0;
+		$sc = 0.0;
+		foreach ( $m['sales'] as $x ) {
+			$st += $x['amount'];
+			$sc += (float) $x['cost'];
+		}
+		$strip( $xml, $r, $merge, count( $m['sales'] ) . ' sale(s)    |    Sales ' . $money( $st ) . '    |    Known cost ' . $money( $sc ), 'J' );
+		$rows = array();
+		foreach ( $m['sales'] as $x ) {
+			$rows[] = array( $x['date'], $x['no'], $x['name'], $x['channel'], $x['items'], $x['method'], $x['ref'], $x['amount'], $x['cost'], array( 'H', 'I' ) );
+		}
+		list( $h, $f, $l ) = $table( $xml, $r, $merge, array( array( 'Date paid', 'date' ), array( 'Order', 'txt' ), array( 'Customer', 'txt' ), array( 'Channel', 'txt' ), array( 'Items', 'txt' ), array( 'Paid by', 'txt' ), array( 'Payment code', 'txt' ), array( 'Amount', 'money' ), array( 'Cost', 'money' ), array( 'Gross profit', 'fprofit' ) ), $rows );
+		$sheets[] = array( 'Sales', self::sheet( $xml, array( 13, 10, 22, 14, 44, 14, 15, 14, 14, 14 ), $merge, 'J', $r, $h + 1, $biz, 'Sales', true, 'A' . $h . ':J' . $l ) );
+
+		/* ---------------- Expenses ---------------- */
+		list( $xml, $merge, $r ) = self::header( $biz, 'Expenses', array( $period, 'Running costs, set-up costs and extra cost of sales. Not here (not costs): stock bought, money held for others, staff float, owner capital and drawings, cash deposited to the till.' ), 'H' );
+		$et  = 0.0;
+		$big = array();
+		$cg  = 0.0;
+		foreach ( $m['expenses'] as $x ) {
+			$et += $x['amount'];
+			$big[ $x['cat'] ] = ( isset( $big[ $x['cat'] ] ) ? $big[ $x['cat'] ] : 0 ) + $x['amount'];
+			$cg += 'cogs' === $x['group'] ? $x['amount'] : 0;
+		}
+		arsort( $big );
+		$strip( $xml, $r, $merge, count( $m['expenses'] ) . ' payment line(s)    |    Total ' . $money( $et ) . ( $big ? '    |    Largest: ' . key( $big ) . ' ' . $money( reset( $big ) ) : '' ) . ( $cg ? '    |    of which in cost of goods: ' . $money( $cg ) : '' ), 'H' );
+		$rows = array();
+		foreach ( $m['expenses'] as $x ) {
+			$rows[] = array( $x['date'], $x['txn'], $x['cat'], $x['desc'], $x['payee'], $x['method'], $x['ref'], $x['amount'] );
+		}
+		list( $h, $f, $l ) = $table( $xml, $r, $merge, array( array( 'Date', 'date' ), array( 'Voucher', 'txt' ), array( 'Category', 'txt' ), array( 'Description', 'txt' ), array( 'Paid to', 'txt' ), array( 'Paid by', 'txt' ), array( 'Payment code', 'txt' ), array( 'Amount', 'money' ) ), $rows );
+		$sheets[] = array( 'Expenses', self::sheet( $xml, array( 13, 10, 26, 40, 20, 14, 15, 14 ), $merge, 'H', $r, $h + 1, $biz, 'Expenses', true, 'A' . $h . ':H' . $l ) );
+
+		/* ---------------- Stock bought ---------------- */
+		list( $xml, $merge, $r ) = self::header( $biz, 'Stock bought', array( $period, 'Money spent on stock. It becomes a cost only when the item is sold (at its buying price), so it is not in Expenses.' ), 'G' );
+		$tt  = 0.0;
+		$sup = array();
+		foreach ( $m['stock'] as $x ) {
+			$tt += $x['amount'];
+			if ( '' !== $x['payee'] ) {
+				$sup[ $x['payee'] ] = ( isset( $sup[ $x['payee'] ] ) ? $sup[ $x['payee'] ] : 0 ) + $x['amount'];
+			}
+		}
+		arsort( $sup );
+		$strip( $xml, $r, $merge, count( $m['stock'] ) . ' purchase line(s)    |    Stock bought ' . $money( $tt ) . ( $sup ? '    |    Main supplier: ' . key( $sup ) : '' ), 'G' );
+		$rows = array();
+		foreach ( $m['stock'] as $x ) {
+			$rows[] = array( $x['date'], $x['txn'], $x['desc'], $x['payee'], $x['method'], $x['ref'], $x['amount'] );
+		}
+		list( $h, $f, $l ) = $table( $xml, $r, $merge, array( array( 'Date', 'date' ), array( 'Voucher', 'txt' ), array( 'Item', 'txt' ), array( 'Supplier', 'txt' ), array( 'Paid by', 'txt' ), array( 'Payment code', 'txt' ), array( 'Amount', 'money' ) ), $rows );
+		$sheets[] = array( 'Stock bought', self::sheet( $xml, array( 13, 10, 44, 22, 14, 15, 14 ), $merge, 'G', $r, $h + 1, $biz, 'Stock bought', true, 'A' . $h . ':G' . $l ) );
+
+		/* ---------------- Sourced sales ---------------- */
+		list( $xml, $merge, $r ) = self::header( $biz, 'Sourced sales', array( $period, 'Wigs sold before we had them, bought from a supplier for the client.' ), 'J' );
+		$sp = 0.0;
+		$scst = 0.0;
+		foreach ( $m['sourced'] as $x ) {
+			$sp   += $x['price'];
+			$scst += $x['cost'];
+		}
+		$strip( $xml, $r, $merge, count( $m['sourced'] ) . ' sourced item(s)    |    Sold for ' . $money( $sp ) . '    |    Cost ' . $money( $scst ) . '    |    Profit ' . $money( $sp - $scst ) . '    |    Owed to suppliers ' . $money( $m['owed'] ), 'J' );
+		$rows = array();
+		foreach ( $m['sourced'] as $x ) {
+			$rows[] = array( $x['date'], $x['no'], $x['item'] . ( $x['qty'] > 1 ? ' x' . $x['qty'] : '' ), $x['cust'], $x['supplier'], $x['cost'], $x['price'], array( 'G', 'F' ), array( 'G', 'H' ), $x['paid'] );
+		}
+		list( $h, $f, $l ) = $table( $xml, $r, $merge, array( array( 'Date sold', 'date' ), array( 'Order', 'txt' ), array( 'Item', 'txt' ), array( 'Customer', 'txt' ), array( 'Supplier', 'txt' ), array( 'Buying price', 'money' ), array( 'Selling price', 'money' ), array( 'Profit', 'fprofit' ), array( 'Margin', 'fmargin' ), array( 'Supplier paid', 'txt' ) ), $rows );
+		$sheets[] = array( 'Sourced sales', self::sheet( $xml, array( 13, 10, 30, 24, 20, 15, 15, 14, 10, 13 ), $merge, 'J', $r, $h + 1, $biz, 'Sourced sales', true, 'A' . $h . ':J' . $l ) );
+
+		/* ---------------- Notes ---------------- */
+		list( $xml, $merge, $r ) = self::header( $biz, 'Notes - how to read this report', array( $period ), 'B' );
+		$xml .= '<row r="' . $r . '" ht="26" customHeight="1">' . self::t( 'A' . $r, self::S_HEAD, 'Topic' ) . self::t( 'B' . $r, self::S_HEAD, 'Explanation' ) . '</row>';
+		$r++;
+		foreach ( array(
+			array( 'What counts as a sale', 'Only paid orders (till, website and WhatsApp) dated in the period. Unpaid orders are shown on the Summary, not counted.' ),
+			array( 'Cost of goods sold', 'The buying price of each item sold. Sourced wigs use the price paid to the supplier. Items with no buying price show "-" and make profit look higher than it is.' ),
+			array( 'Stock bought', 'Money spent on stock. It becomes a cost only when the item is sold, so it is not in Expenses.' ),
+			array( 'Not income, not a cost', 'Money held for others (client overpayments, makeup artist fees), cash deposited to the till, staff float, owner capital and drawings.' ),
+			array( 'Payment codes', 'M-Pesa codes match the till statement. Payments from the shop number or another phone have no till code.' ),
+			array( 'Totals', 'Every table ends with a TOTAL row calculated with live formulas, so totals stay right if you correct a row. Use the filter arrows on the Sales, Expenses, Stock bought and Sourced sales sheets.' ),
+			array( 'Accountant', 'For full double-entry accounts (profit or loss, financial position, cash flows, trial balance, journal) download the Accountant\'s book from NURA Desk > Accounts.' ),
+		) as $nn ) {
+			$xml .= '<row r="' . $r . '" ht="44" customHeight="1">' . self::t( 'A' . $r, self::S_KPI, $nn[0] ) . self::t( 'B' . $r, self::S_NOTE, $nn[1] ) . '</row>';
+			$r++;
+		}
+		$sheets[] = array( 'Notes', self::sheet( $xml, array( 28, 100 ), $merge, 'B', $r, 0, $biz, 'Notes' ) );
+
+		return NURAX_Xlsx_Statement::zip_send( $sheets, $biz, 'monthly-business-report_' . $m['from'] . '_to_' . $m['to'], $path );
 	}
 
 	/** Cash-flow lines by activity (the tags written on journal cash lines). */

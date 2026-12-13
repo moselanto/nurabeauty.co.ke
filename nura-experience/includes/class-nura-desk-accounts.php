@@ -1109,7 +1109,13 @@ class NURAX_Desk_Accounts {
 					$cost += $x['cost'];
 				}
 				$post( $date, $no, 'Cost of sale', 'Buying price of items sold on ' . $no, array( array( 5000, $cost, 0 ), array( 1100, 0, $cost ) ) );
-				$sales[] = array( 'date' => $date, 'no' => $no, 'channel' => $pos ? 'In-shop till' : 'Website', 'name' => $name, 'method' => $methods[ $m ], 'ref' => $ref, 'goods' => $goods, 'ship' => $ship, 'refund' => $refund, 'cost' => $miss && 0.0 === $cost ? null : $cost );
+				$itxt = array(); // 1.145.0: item names for the Monthly business report.
+				foreach ( $o->get_items( array( 'line_item', 'fee' ) ) as $li ) {
+					if ( 'Discount' !== $li->get_name() ) {
+						$itxt[] = $li->get_name() . ( $li->get_quantity() > 1 ? ' x' . $li->get_quantity() : '' );
+					}
+				}
+				$sales[] = array( 'date' => $date, 'no' => $no, 'channel' => $pos ? 'In-shop till' : 'Website', 'name' => $name, 'method' => $methods[ $m ], 'ref' => $ref, 'goods' => $goods, 'ship' => $ship, 'refund' => $refund, 'cost' => $miss && 0.0 === $cost ? null : $cost, 'items' => implode( ', ', $itxt ) );
 			}
 		}
 
@@ -1137,7 +1143,7 @@ class NURAX_Desk_Accounts {
 				}
 			}
 			$post( $w['paid_on'], $w['no'], 'Cost of sale', 'Buying price of items sold on ' . $w['no'], array( array( 5000, $cost, 0 ), array( 1100, 0, $cost ) ) );
-			$sales[] = array( 'date' => $w['paid_on'], 'no' => $w['no'], 'channel' => 'WhatsApp', 'name' => $w['name'], 'method' => $methods[ $w['method'] ], 'ref' => $w['ref'], 'goods' => $w['total'], 'ship' => 0, 'refund' => 0, 'cost' => $miss && 0.0 === $cost ? null : $cost );
+			$sales[] = array( 'date' => $w['paid_on'], 'no' => $w['no'], 'channel' => 'WhatsApp', 'name' => $w['name'], 'method' => $methods[ $w['method'] ], 'ref' => $w['ref'], 'goods' => $w['total'], 'ship' => 0, 'refund' => 0, 'cost' => $miss && 0.0 === $cost ? null : $cost, 'items' => implode( ', ', array_map( function ( $x ) { return $x['name']; }, (array) $w['items'] ) ) );
 		}
 
 		/* Vouchers from Expenses & income. */
@@ -1544,6 +1550,125 @@ class NURAX_Desk_Accounts {
 		return $rows;
 	}
 
+	/**
+	 * 1.145.0: everything the Monthly business report needs for one period, in plain terms.
+	 * Sales are paid orders dated in the period; expenses are opex, setup and cost-of-sales
+	 * vouchers; stock bought is the stock group; money in/out is grouped by payment method.
+	 */
+	/**
+	 * 1.145.0: money in the M-Pesa till, cash on hand and bank (incl. Paystack) at the end of a date,
+	 * from the same journal as the Book of Accounts. Cached 10 minutes.
+	 */
+	public static function cash_balances( $to ) {
+		$key = 'nurax_cashbal_' . md5( $to . '|' . get_option( 'nurax_ledger_seq_pv' ) . '|' . get_option( 'nurax_ledger_seq_rv' ) );
+		$hit = get_transient( $key );
+		if ( is_array( $hit ) ) {
+			return $hit;
+		}
+		$out = array( 'till' => 0.0, 'cash' => 0.0, 'bank' => 0.0, 'total' => 0.0 );
+		$fr  = gmdate( 'Y-m-01', strtotime( $to ) );
+		list( $pf, $pt, $pl ) = self::prior_period( $fr, $to );
+		$book = self::book_data( $fr, $to, '', $pf, $pt, $pl );
+		foreach ( (array) $book['journal'] as $j ) {
+			if ( $j['date'] > $to ) {
+				continue;
+			}
+			$v = (float) $j['dr'] - (float) $j['cr'];
+			if ( 1020 === (int) $j['code'] ) {
+				$out['till'] += $v;
+			} elseif ( 1010 === (int) $j['code'] ) {
+				$out['cash'] += $v;
+			} elseif ( in_array( (int) $j['code'], array( 1030, 1040 ), true ) ) {
+				$out['bank'] += $v;
+			}
+		}
+		$out['total'] = $out['till'] + $out['cash'] + $out['bank'];
+		set_transient( $key, $out, 10 * MINUTE_IN_SECONDS );
+		return $out;
+	}
+
+	public static function monthly_data( $from, $to, $label ) {
+		list( $pf, $pt, $plabel ) = self::prior_period( $from, $to );
+		$book  = self::book_data( $from, $to, $label, $pf, $pt, $plabel );
+		$r     = self::pnl( $from, $to );
+		$cats  = self::categories();
+		$meth  = self::methods();
+		$sales = array();
+		$in    = array();
+		$out   = array();
+		foreach ( (array) $book['sales'] as $x ) {
+			if ( $x['date'] < $from || $x['date'] > $to ) {
+				continue;
+			}
+			$amt     = (float) $x['goods'] + (float) $x['ship'] - (float) $x['refund'];
+			$sales[] = array( 'date' => $x['date'], 'no' => $x['no'], 'name' => $x['name'] ? $x['name'] : 'Walk-in', 'channel' => $x['channel'], 'items' => isset( $x['items'] ) ? $x['items'] : '', 'method' => $x['method'], 'ref' => $x['ref'], 'amount' => $amt, 'cost' => $x['cost'] );
+			$in[ $x['method'] ] = ( isset( $in[ $x['method'] ] ) ? $in[ $x['method'] ] : 0 ) + $amt;
+		}
+		$exp   = array();
+		$stock = array();
+		foreach ( self::entries( $from, $to ) as $e ) {
+			$g  = self::group_of( $e->category );
+			$ml = isset( $meth[ $e->method ] ) ? $meth[ $e->method ] : (string) $e->method;
+			$row = array( 'date' => $e->entry_date, 'txn' => (string) $e->txn, 'cat' => isset( $cats[ $e->category ] ) ? $cats[ $e->category ][0] : $e->category, 'group' => $g, 'desc' => (string) $e->description, 'payee' => (string) $e->payee, 'method' => $ml, 'ref' => (string) $e->ref, 'amount' => (float) $e->amount );
+			if ( in_array( $g, array( 'opex', 'setup', 'cogs' ), true ) ) {
+				$exp[] = $row;
+			} elseif ( 'stock' === $g ) {
+				$stock[] = $row;
+			}
+			if ( 'float' === $e->method ) {
+				continue; // Spent from float already given - the money left when the float was sent.
+			}
+			if ( self::is_in( $e->category ) ) {
+				$in[ $ml ] = ( isset( $in[ $ml ] ) ? $in[ $ml ] : 0 ) + (float) $e->amount;
+			} else {
+				$out[ $ml ] = ( isset( $out[ $ml ] ) ? $out[ $ml ] : 0 ) + (float) $e->amount;
+			}
+		}
+		$bycat = array();
+		foreach ( $cats as $k => $c ) {
+			if ( in_array( $c[1], array( 'opex', 'setup' ), true ) && ! empty( $r['by'][ $k ] ) ) {
+				$bycat[ $c[0] ] = (float) $r['by'][ $k ];
+			}
+		}
+		if ( ! empty( $r['by']['rent_advance'] ) ) {
+			$bycat['Rent (from rent paid in advance)'] = (float) $r['by']['rent_advance'];
+		}
+		arsort( $bycat );
+		$sourced = array();
+		$owed    = 0.0;
+		if ( class_exists( 'NURAX_Desk_Source' ) && NURAX_Desk_Source::ready() ) {
+			global $wpdb;
+			$t = NURAX_Desk_Source::table();
+			foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$t} WHERE created >= %s AND created <= %s ORDER BY created ASC", $from . ' 00:00:00', $to . ' 23:59:59' ) ) as $x ) { // phpcs:ignore WordPress.DB
+				$o         = wc_get_order( $x->order_id );
+				$sourced[] = array( 'date' => substr( $x->created, 0, 10 ), 'no' => $o ? '#' . $o->get_order_number() : (string) $x->order_id, 'item' => $x->item, 'qty' => (int) $x->qty, 'cust' => $x->cust_name ? $x->cust_name : 'Walk-in', 'supplier' => $x->supplier, 'cost' => (float) $x->unit_cost * (int) $x->qty, 'price' => (float) $x->unit_price * (int) $x->qty, 'paid' => $x->paid ? 'Yes' : 'No' );
+			}
+			$owed = (float) $wpdb->get_var( "SELECT COALESCE(SUM(qty*unit_cost),0) FROM {$t} WHERE paid = 0" ); // phpcs:ignore WordPress.DB
+		}
+		$unpaid = 0.0;
+		foreach ( (array) $book['unpaid'] as $u ) {
+			$unpaid += (float) $u['total'];
+		}
+		return array(
+			'biz'      => $book['biz'],
+			'from'     => $from,
+			'to'       => $to,
+			'label'    => $label,
+			'pnl'      => array( 'revenue' => (float) $r['revenue'], 'cogs' => (float) $r['cogs'], 'gross' => (float) $r['gross'], 'expenses' => (float) $r['opex'] + (float) $r['setup'], 'net' => (float) $r['net'], 'orders' => (int) $r['sales']['orders'], 'stock' => (float) $r['stock'] ),
+			'products' => array_slice( array_values( (array) $r['sales']['products'] ), 0, 10 ),
+			'bycat'    => $bycat,
+			'in'       => $in,
+			'out'      => $out,
+			'sales'    => $sales,
+			'expenses' => $exp,
+			'stock'    => $stock,
+			'sourced'  => $sourced,
+			'owed'     => $owed,
+			'unpaid'   => array( count( (array) $book['unpaid'] ), $unpaid ),
+			'missing'  => array( (int) $r['sales']['missing'], (float) $r['sales']['missing_rev'] ),
+		);
+	}
+
 	public static function h_csv() {
 		if ( ! current_user_can( self::cap() ) ) {
 			wp_die( 'No permission', 403 );
@@ -1554,7 +1679,17 @@ class NURAX_Desk_Accounts {
 		$sheet = isset( $_GET['sheet'] ) ? sanitize_key( wp_unslash( $_GET['sheet'] ) ) : 'pnl';
 		$fmt   = isset( $_GET['fmt'] ) ? sanitize_key( wp_unslash( $_GET['fmt'] ) ) : 'xlsx';
 		// phpcs:enable
-		$sheet = in_array( $sheet, array( 'pnl', 'entries', 'products', 'book' ), true ) ? $sheet : 'pnl';
+		$sheet = in_array( $sheet, array( 'pnl', 'entries', 'products', 'book', 'monthly' ), true ) ? $sheet : 'pnl';
+		// 1.145.0: owner-friendly Monthly business report (Summary, Sales, Expenses, Stock bought, Sourced sales, Notes).
+		if ( 'monthly' === $sheet ) {
+			if ( class_exists( 'NURAX_Vault' ) && method_exists( 'NURAX_Vault', 'log' ) ) {
+				NURAX_Vault::log( 'Report downloaded', 'Accounts - Monthly business report (XLSX, ' . $label . ')' );
+			}
+			if ( class_exists( 'NURAX_Xlsx_Book' ) && NURAX_Xlsx_Book::send_monthly( self::monthly_data( $from, $to, $label ) ) ) {
+				exit;
+			}
+			wp_die( esc_html__( 'The Excel workbook could not be built on this server (ZipArchive is missing).', 'nura-experience' ) );
+		}
 		// 1.112.0: complete double-entry Book of Accounts workbook.
 		if ( 'book' === $sheet ) {
 			if ( class_exists( 'NURAX_Vault' ) && method_exists( 'NURAX_Vault', 'log' ) ) {
@@ -1661,10 +1796,7 @@ class NURAX_Desk_Accounts {
 			return wp_nonce_url( add_query_arg( array_merge( $keep, array( 'action' => 'nurax_acc_csv', 'sheet' => $sheet, 'fmt' => $fmt ) ), admin_url( 'admin-post.php' ) ), 'nurax_acc_csv' );
 		};
 		$sheet_for = 'entries' === $tab ? 'entries' : ( 'products' === $tab ? 'products' : 'pnl' );
-		$act  = NURAX_Desk::btn( NURAX_Desk::url( self::PAGE, array_merge( $keep, array( 'tab' => 'entries', 'edit' => 'new' ) ) ), '+ Record payment or income', 'nd-btn--primary' )
-			. '<a class="nd-btn nd-btn--xl" href="' . esc_url( $dl( $sheet_for, 'xlsx' ) ) . '" title="Branded Excel report: NURA black and gold header, logo, KSh formats, print-ready"><span class="nd-xl-ic" aria-hidden="true">X</span>Excel report</a>'
-			. '<a class="nd-btn nd-btn--xl" href="' . esc_url( $dl( 'book', 'xlsx' ) ) . '" title="Complete double-entry book: profit or loss, financial position, cash flows, trial balance, journal, sales register, unpaid orders and notes - all live formulas"><span class="nd-xl-ic" aria-hidden="true">X</span>Book of accounts</a>'
-			. '<a class="nd-btn nd-btn--ghost nd-btn--csv" href="' . esc_url( $dl( $sheet_for, 'csv' ) ) . '" title="Plain data file for accountants and other software (CSV cannot hold colours or a logo)">CSV data</a>';
+		$act  = NURAX_Desk::btn( NURAX_Desk::url( self::PAGE, array_merge( $keep, array( 'tab' => 'entries', 'edit' => 'new' ) ) ), '+ Record payment or income', 'nd-btn--primary' );
 		NURAX_Desk::header( self::PAGE, 'Accounts', $act );
 
 		echo '<div class="na">';
@@ -1677,15 +1809,27 @@ class NURAX_Desk_Accounts {
 		echo '</div><div class="na-custom"><label>From <input type="date" name="from" value="' . esc_attr( 'custom' === $p ? $from : '' ) . '"></label><label>To <input type="date" name="to" value="' . esc_attr( 'custom' === $p ? $to : '' ) . '"></label><input type="hidden" name="p" value="custom"><button class="nd-btn nd-btn--ghost nd-btn--sm">Apply</button></div>';
 		echo '<span class="na-period__l">' . esc_html( $label ) . '</span></form>';
 
-		// KPIs.
-		$costs = $r['cogs'] + $r['opex'] + $r['setup'];
-		echo '<div class="nd-kpis na-kpis">';
-		NURAX_Desk::kpi( 'Revenue', self::m( $r['revenue'] ), ( $r['sales']['orders'] ? $r['sales']['orders'] . ' paid order(s), ' . $r['sales']['units'] . ' item(s)' : 'No paid orders yet' ) . ' | ' . self::delta( $r['revenue'], $rp['revenue'] ) . ' vs ' . $plabel, 'ink' );
-		NURAX_Desk::kpi( 'Gross profit', self::m( $r['gross'] ), $r['revenue'] > 0 ? 'Margin ' . self::pct( $r['gross'], $r['revenue'] ) : 'Starts with your first sale', $r['gross'] >= 0 ? 'gold' : 'red' );
-		NURAX_Desk::kpi( 'Costs', self::m( $costs ), 'Cost of sales ' . self::m( $r['cogs'] ) . ' | Running ' . self::m( $r['opex'] ) . ' | Setup ' . self::m( $r['setup'] ), '' );
-		NURAX_Desk::kpi( $r['net'] >= 0 ? 'Net profit' : 'Net loss', self::m( $r['net'] ), ( $r['revenue'] > 0 ? 'Net margin ' . self::pct( $r['net'], $r['revenue'] ) : 'Setup period - no sales yet' ) . ' | ' . $plabel . ' ' . self::m( $rp['net'] ), $r['net'] >= 0 ? 'green' : 'red' );
-		NURAX_Desk::kpi( 'Paid ahead, stock & equipment', self::m( $r['stock'] + $r['asset'] + $r['advance']['balance'] ), 'Rent paid in advance not yet used ' . self::m( $r['advance']['balance'] ) . ' | not a cost yet', '' );
+		// 1.145.0: At a glance cards + money at the end of the period + one Downloads box.
+		$exp_total = $r['opex'] + $r['setup'];
+		$bal       = self::cash_balances( $to );
+		echo '<style>.na-glance{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0}.na-gc{background:#fff;border:1px solid #eee;border-radius:12px;padding:14px 16px;border-top:3px solid #C9972C}.na-gc small{display:block;color:#6f6a62;font-size:12px;text-transform:uppercase;letter-spacing:.04em}.na-gc b{display:block;font-size:22px;margin:4px 0 2px;color:#111}.na-gc em{font-style:normal;font-size:12px;color:#6f6a62}.na-gc.is-pos b{color:#1e7a34}.na-gc.is-neg b{color:#b3261e}.na-gc--ink{background:#111;border-color:#111}.na-gc--ink small,.na-gc--ink em{color:#E4C983}.na-gc--ink b{color:#fff}.na-dl{background:#FBF6EA;border:1px solid #e9dcc0;border-radius:12px;padding:16px;margin:0 0 16px}.na-dl h3{margin:0 0 10px;font-size:15px}.na-dl__g{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.na-dl__c{background:#fff;border:1px solid #eee;border-radius:10px;padding:12px 14px}.na-dl__c strong{display:block;margin-bottom:4px}.na-dl__c p{margin:0 0 10px;font-size:12px;color:#555}.na-dl__c .nd-btn{margin:0 6px 6px 0}</style>';
+		echo '<div class="na-glance" aria-label="At a glance">';
+		foreach ( array(
+			array( 'Sales', $r['revenue'], ( $r['sales']['orders'] ? $r['sales']['orders'] . ' paid sale(s)' : 'No paid sales yet' ) . ' | ' . self::delta( $r['revenue'], $rp['revenue'] ) . ' vs ' . $plabel, 'na-gc--ink' ),
+			array( 'Cost of goods sold', $r['cogs'], 'Buying price of items sold', '' ),
+			array( 'Gross profit', $r['gross'], $r['revenue'] > 0 ? 'Margin ' . self::pct( $r['gross'], $r['revenue'] ) : 'Starts with your first sale', $r['gross'] >= 0 ? 'is-pos' : 'is-neg' ),
+			array( 'Expenses', $exp_total, 'Running ' . self::m( $r['opex'] ) . ' | Set-up ' . self::m( $r['setup'] ), '' ),
+			array( $r['net'] >= 0 ? 'Profit' : 'Loss', $r['net'], ( $r['revenue'] > 0 ? 'Net margin ' . self::pct( $r['net'], $r['revenue'] ) : 'After all costs' ) . ' | ' . $plabel . ' ' . self::m( $rp['net'] ), $r['net'] >= 0 ? 'is-pos' : 'is-neg' ),
+			array( 'Money at ' . date_i18n( 'j M', strtotime( $to ) ), $bal['total'], 'Till ' . self::m( $bal['till'] ) . ' | Cash ' . self::m( $bal['cash'] ) . ' | Bank ' . self::m( $bal['bank'] ), '' ),
+		) as $g ) {
+			echo '<div class="na-gc ' . esc_attr( $g[3] ) . '"><small>' . esc_html( $g[0] ) . '</small><b>' . esc_html( self::m( $g[1] ) ) . '</b><em>' . esc_html( $g[2] ) . '</em></div>';
+		}
 		echo '</div>';
+		echo '<section class="na-dl" aria-label="Downloads"><h3>Downloads - ' . esc_html( $label ) . '</h3><div class="na-dl__g">';
+		echo '<div class="na-dl__c"><strong>Monthly business report</strong><p>For you: one Summary page plus Sales, Expenses, Stock bought and Sourced sales, in plain words.</p><a class="nd-btn nd-btn--primary" href="' . esc_url( $dl( 'monthly', 'xlsx' ) ) . '">Download Excel</a></div>';
+		echo '<div class="na-dl__c"><strong>Detailed lists</strong><p>Single lists to filter and check line by line.</p><a class="nd-btn nd-btn--ghost nd-btn--sm" href="' . esc_url( $dl( 'pnl', 'xlsx' ) ) . '">Profit &amp; loss</a><a class="nd-btn nd-btn--ghost nd-btn--sm" href="' . esc_url( $dl( 'entries', 'xlsx' ) ) . '">Payments &amp; receipts</a><a class="nd-btn nd-btn--ghost nd-btn--sm" href="' . esc_url( $dl( 'products', 'xlsx' ) ) . '">Profit by product</a><a class="nd-btn nd-btn--ghost nd-btn--sm" href="' . esc_url( $dl( $sheet_for, 'csv' ) ) . '" title="Plain data for other software">CSV</a></div>';
+		echo '<div class="na-dl__c"><strong>Accountant\'s book</strong><p>Full double-entry accounts: profit or loss, financial position, cash flows, trial balance, journal. Starts with a "Read me first" page.</p><a class="nd-btn nd-btn--ghost" href="' . esc_url( $dl( 'book', 'xlsx' ) ) . '">Download Excel</a></div>';
+		echo '</div></section>';
 
 		// Profit at a glance (transparent equation).
 		echo '<div class="na-eq" aria-label="How net profit is calculated">';
@@ -1703,7 +1847,7 @@ class NURAX_Desk_Accounts {
 			echo '<div class="na-alert"><strong>' . (int) $r['sales']['missing'] . ' item(s) sold have no buying price</strong>, so their cost is missing and profit looks higher than it is (' . esc_html( NURAX_Desk::money( $r['sales']['missing_rev'] ) ) . ' of sales). Add a buying price to these products - see <a href="' . esc_url( NURAX_Desk::url( self::PAGE, array_merge( $keep, array( 'tab' => 'products' ) ) ) ) . '">Profit by product</a>.</div>';
 		}
 
-		$tabs = array( 'overview' => 'Profit & Loss', 'products' => 'Profit by product', 'entries' => 'Expenses & income', 'breakdown' => 'Where the money goes' );
+		$tabs = array( 'overview' => 'Overview', 'entries' => 'Payments & receipts', 'products' => 'Profit by product', 'breakdown' => 'Where the money goes' );
 		if ( class_exists( 'NURAX_Mpesa_Recon' ) ) { // 1.129.0.
 			$tabs['mpesa'] = 'M-Pesa statement';
 			$tabs['float'] = 'Staff float';

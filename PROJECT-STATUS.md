@@ -1,12 +1,12 @@
 # NURA Beauty - project status and next steps
 
-Last updated: 10 Dec 2026 by Town assistant (Nestor). Read this first, then `HANDOVER.md` (version table, release rows, session log) and `README.md`.
+Last updated: 13 Dec 2026 by Town assistant (Nestor). Read this first, then `HANDOVER.md` (version table, release rows, session log) and `README.md`.
 
 ## Live versions
 | Component | Version | Notes |
 |---|---|---|
 | Theme `nura-beauty/` (parent) | **1.161.50** (28 Nov; GA4 Google tag loads immediately, only the Ads AW- loader stays delayed; commit eaf05cb) | Child theme `nura-beauty-child` is the active theme. Always upload the parent with "Replace current with uploaded". |
-| Plugin `nura-experience/` | **1.141.0** (live since 10 Dec; "Cash deposited to the till" category, commit a18faa3). 1.139.0 secure My Account sign-in + restored staff 2FA (9 Dec), 1.140.0 e-mailed sign-in code (9 Dec) | NURA Desk back office, WhatsApp orders, AI stylist, bookings, accounts/P&L, M-Pesa statement, Stock, staff sign-in (authenticator app + private login address), customer sign-in hardening. |
+| Plugin `nura-experience/` | **1.145.0** (live since 13 Dec; Accounts At a glance cards + Downloads box, Monthly business report, Book of Accounts "Read me first"). 1.142.0 money held for others, 1.143.0 sourced costs in profit + Receive new stock, 1.144.0 Wig Installation booked online | NURA Desk back office, WhatsApp orders, AI stylist, bookings, accounts/P&L, M-Pesa statement, Stock, staff sign-in, customer sign-in hardening. See HANDOVER for the open Book of Accounts 11,500 balance item. |
 
 ## How a release is done (the working method)
 1. Edit in the repo, run `php -l` on every changed file.

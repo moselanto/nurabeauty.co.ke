@@ -9,6 +9,14 @@ Last updated: 13 Dec 2026, 6:40 pm. Read this with [AGENTS.md](AGENTS.md) before
 - Search Console validations started 13 Dec, re-checked 6:40 pm: **404s - Pending 33, Failed 0** (no Passed counter shown yet); **Product snippets - Passed 0, Pending 12, Failed 0, Other 0**. Nothing failed, nothing to fix; check again from about 20 Dec.
 - The sections below are dated updates, newest first.
 
+## UPDATE 2026-12-15 (1:05 am) - 14 Dec books entered from the sales register and till statement (to 15 Dec)
+
+- Expenses 14 Dec: PV-0119 delivery 300, PV-0120 delivery 200, PV-0122 hair sewing/filling 600 (all Owner's own money - the till statement shows no payout for them; confirm), PV-0121 Amanda bundles 2,700 from the till (code corrected to ULEKN6COM5, sent to the owner's number; 5 x 535 = 2,675, 25 to confirm), PV-0123 its 27 charge.
+- Cash: the 14 Dec cash sales (#2697, #2698, #2702 = 5,500) were deposited to the till on 15 Dec 00:26 (ULFB46DJ0C) - RV-0013 Cash to Till 5,500.
+- ULCB4644NI (12 Dec, 500 from the till to a staff member for change she gave a client): PV-0124 money passed on/refunded. Its 4 charge not added - may already be inside PV-0108 (12 Dec charges 183); confirm.
+- Sales 14 Dec: owner's own postings #2693-#2700 kept (dates corrected to 14 Dec, customer names added), #2702 second cash installation added; duplicate #2701 deleted (trash). 9 orders = 12,400, matching the register (cash 5,500, till 6,900).
+- Unexplained till receipts 14 Dec, not booked: ULEDJ60HNT 500 and ULETD7IMYJ 550 (merchant-to-merchant). Ask the owner what they were for.
+
 ## UPDATE 2026-12-14 (2:45 pm) - Scheduled Request indexing retry
 
 - Retried Search Console Request indexing (one attempt per URL, stop on first error). /buying-wigs-in-nairobi-guide/ now inspects as "Discovered - currently not indexed" (yesterday "URL is unknown to Google"), last crawl N/A - Google now knows the URL from the sitemap but has not crawled it. Request indexing again failed: "Oops! Something went wrong ... Please try again later." No quota message. Stopped there; /brand/nura-beauty/, /product/human-hair-bob-wig/, /product/4-by-4-loose-wave-wig/ and /product/kinky-headband-wig/ were not attempted. The fault is on the Search Console request side (it also failed on an already-indexed URL on 13 Dec); rely on the sitemap and wait for Google's crawl. Bing already has all four pages indexed.

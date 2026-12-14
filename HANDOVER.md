@@ -9,6 +9,10 @@ Last updated: 13 Dec 2026, 6:40 pm. Read this with [AGENTS.md](AGENTS.md) before
 - Search Console validations started 13 Dec, re-checked 6:40 pm: **404s - Pending 33, Failed 0** (no Passed counter shown yet); **Product snippets - Passed 0, Pending 12, Failed 0, Other 0**. Nothing failed, nothing to fix; check again from about 20 Dec.
 - The sections below are dated updates, newest first.
 
+## UPDATE 2026-12-14 (2:45 pm) - Scheduled Request indexing retry
+
+- Retried Search Console Request indexing (one attempt per URL, stop on first error). /buying-wigs-in-nairobi-guide/ now inspects as "Discovered - currently not indexed" (yesterday "URL is unknown to Google"), last crawl N/A - Google now knows the URL from the sitemap but has not crawled it. Request indexing again failed: "Oops! Something went wrong ... Please try again later." No quota message. Stopped there; /brand/nura-beauty/, /product/human-hair-bob-wig/, /product/4-by-4-loose-wave-wig/ and /product/kinky-headband-wig/ were not attempted. The fault is on the Search Console request side (it also failed on an already-indexed URL on 13 Dec); rely on the sitemap and wait for Google's crawl. Bing already has all four pages indexed.
+
 ## UPDATE 2026-12-13 (9:05 pm) - Search Console "Request indexing" errors investigated; Bing index check
 
 - **Confirmed (Search Console, read-only + one test):** URL-prefix property https://nurabeauty.co.ke/, account is Owner and verified; Manual actions and Security issues: none. One test Request indexing on /product/kinky-headband-wig/ (already indexed) failed with the same "Oops! Something went wrong ... try again later" - no "Quota exceeded" message, so the error is the request tool itself, not a page or permission problem. Crawl stats (90 days to 11 Dec): 15,872 requests, avg 612 ms, 93% 200, 4% 404, 2% 301, <1% 5xx; host status "had problems in the past" - server-connectivity failures of 0.6-6.3% on many days 26 Sep - 31 Oct, acceptable since.

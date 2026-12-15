@@ -9,6 +9,14 @@ Last updated: 13 Dec 2026, 6:40 pm. Read this with [AGENTS.md](AGENTS.md) before
 - Search Console validations started 13 Dec, re-checked 6:40 pm: **404s - Pending 33, Failed 0** (no Passed counter shown yet); **Product snippets - Passed 0, Pending 12, Failed 0, Other 0**. Nothing failed, nothing to fix; check again from about 20 Dec.
 - The sections below are dated updates, newest first.
 
+## UPDATE 2026-12-15 (10:10 am) - Owner's answers on the 14 Dec books applied
+
+- PV-0119 (300), PV-0120 (200), PV-0122 (600) now paid from the Shop M-Pesa number (owner: paid from the shop phone).
+- Amanda: PV-0121 now 2,675 stock (5 x 535, code ULEKN6COM5); PV-0123 now 52 M-Pesa charges (27 till sending + 25 withdrawal). Its reference was cleared because NURA Desk refuses the same M-Pesa code on two vouchers; the code is in its note. Till outflow still 2,727.
+- Trashed #2701 confirmed excluded. Money card 14 Dec close: till 59,082, cash 5,500, shop number -1,250, bank 0, total 63,332; 15 Dec: till 64,582, cash 0, total 63,332.
+- ULEDJ60HNT 500 and ULETD7IMYJ 550: owner says balance payments, but no order, plan or booking under those payers' names has an unpaid balance. Not booked; owner to name the orders. Possible match: WhatsApp request of 14 Dec for ASTYLSST spray 500 + delivery 400, still unpaid.
+- Note: web order #2703 (15 Dec, 4,850) was cancelled automatically for non-payment.
+
 ## UPDATE 2026-12-15 (1:05 am) - 14 Dec books entered from the sales register and till statement (to 15 Dec)
 
 - Expenses 14 Dec: PV-0119 delivery 300, PV-0120 delivery 200, PV-0122 hair sewing/filling 600 (all Owner's own money - the till statement shows no payout for them; confirm), PV-0121 Amanda bundles 2,700 from the till (code corrected to ULEKN6COM5, sent to the owner's number; 5 x 535 = 2,675, 25 to confirm), PV-0123 its 27 charge.

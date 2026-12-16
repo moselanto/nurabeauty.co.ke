@@ -9,6 +9,14 @@ Last updated: 13 Dec 2026, 6:40 pm. Read this with [AGENTS.md](AGENTS.md) before
 - Search Console validations started 13 Dec, re-checked 6:40 pm: **404s - Pending 33, Failed 0** (no Passed counter shown yet); **Product snippets - Passed 0, Pending 12, Failed 0, Other 0**. Nothing failed, nothing to fix; check again from about 20 Dec.
 - The sections below are dated updates, newest first.
 
+## UPDATE 2026-12-16 (2:05 pm) - nura-experience 1.148.1: readable "Prove your humanity" box on the staff sign-in
+
+- The maths question on the staff sign-in is Jetpack's brute-force protection fallback (field #jetpack_protect_answer, printed by Jetpack with an inline 50px x 25px size). The theme's sign-in styles (inc/nura-login.php: 14px side padding, 48px min height on .login form .input) left room for one digit plus the number arrows, so the owner could not see the answer he typed.
+- Fix: new includes/class-nura-login-1148-1.php (login_head CSS + login_footer JS): box 120px x 48px, 18px digits, centred, number arrows hidden, label lined up, inputmode numeric for phones. The check itself is unchanged. Off switch: add_filter( 'nurax_11481_login_math', '__return_false' ).
+- Until 1.148.1 is installed: click in the box and type the whole answer - it is accepted even though only one digit shows.
+- Install: Plugins > Add New > Upload Plugin > nura-experience-1.148.1.zip > Replace current with uploaded, then LiteSpeed Purge All. Then check the sign-in page while signed out.
+- Still pending from 15 Dec: entering the 15 Dec sales and expenses in NURA Desk (blocked by this sign-in issue); see the 15 Dec matching in the thread.
+
 ## UPDATE 2026-12-15 (10:10 am) - Owner's answers on the 14 Dec books applied
 
 - PV-0119 (300), PV-0120 (200), PV-0122 (600) now paid from the Shop M-Pesa number (owner: paid from the shop phone).

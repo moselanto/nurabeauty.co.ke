@@ -56,3 +56,7 @@ Destination number: Settings > NURA Experience > "WhatsApp link or number"
 
 = 1.43.0 =
 * Professional WhatsApp order pop-up (product page, product cards, whole cart) and WooCommerce > WhatsApp Orders admin list.
+
+= 1.148.1 =
+* Staff sign-in: the "Prove your humanity" answer box (Jetpack's brute-force maths check) is now full-size and readable - 120px wide, 48px high, larger digits, no number arrows, number keypad on phones. The check itself is unchanged.
+

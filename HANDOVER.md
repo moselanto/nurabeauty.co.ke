@@ -9,6 +9,14 @@ Last updated: 13 Dec 2026, 6:40 pm. Read this with [AGENTS.md](AGENTS.md) before
 - Search Console validations started 13 Dec, re-checked 6:40 pm: **404s - Pending 33, Failed 0** (no Passed counter shown yet); **Product snippets - Passed 0, Pending 12, Failed 0, Other 0**. Nothing failed, nothing to fix; check again from about 20 Dec.
 - The sections below are dated updates, newest first.
 
+## UPDATE 2026-12-16 (2:25 pm) - 15 Dec books entered from the register and till statement
+
+- Sales 15 Dec (all till, Completed): #2710 serum 400 (ULFPR6EZC3); #2711 bone straight frontal black 4,500 (ULFTH9QLJA); #2712 loose wave frontal black, colour 2, 3,500 (ULF6Q5RUXL); #2713 walk-in client paid via Leonora - loose wave red wine 3,500 + installation 1,000 + glueless installation 800 + delivery 200 = 5,500 (ULFB46FBKL; client's bank transfer failed, Leonora paid on her behalf; client name to add). Total 13,900 = register 13,700 + 200 delivery.
+- Expenses 15 Dec (till): PV-0125 wig caps 5 x 180 = 900 stock (ULFKN6GB2I; Amanda's bill 3,575 = bundles 2,675 + caps 900, paid 2,700 on 14 Dec + 875 on 15 Dec), PV-0126 band melting 520, PV-0127 delivery 100, PV-0128 M-Pesa charges 27, PV-0129 Leonora's medical 1,450 paid by the business (ULFB46HILI), PV-0130 charge 12. NURA Desk refuses one code on two vouchers, so ULFKN6GB2I/ULFB46HILI are in the notes of the related vouchers.
+- Money card 15 Dec and 16 Dec: till 75,473, cash 0, shop number -1,250, bank 0, total 74,223.
+- Stock: #2712 took Loose Wave Frontal Black stock to -1 - recount or restock entry needed.
+- Pending: 16 Dec till payouts ULGKN6KHRV 3,900, ULGKN6KSS1 1,500, ULG8I6E1NX 300 (owner to send purchase details); shop phone M-Pesa statement to fix the -1,250 shop number; client name for #2713; install 1.148.1.
+
 ## UPDATE 2026-12-16 (2:05 pm) - nura-experience 1.148.1: readable "Prove your humanity" box on the staff sign-in
 
 - The maths question on the staff sign-in is Jetpack's brute-force protection fallback (field #jetpack_protect_answer, printed by Jetpack with an inline 50px x 25px size). The theme's sign-in styles (inc/nura-login.php: 14px side padding, 48px min height on .login form .input) left room for one digit plus the number arrows, so the owner could not see the answer he typed.

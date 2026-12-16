@@ -9,6 +9,11 @@ Last updated: 13 Dec 2026, 6:40 pm. Read this with [AGENTS.md](AGENTS.md) before
 - Search Console validations started 13 Dec, re-checked 6:40 pm: **404s - Pending 33, Failed 0** (no Passed counter shown yet); **Product snippets - Passed 0, Pending 12, Failed 0, Other 0**. Nothing failed, nothing to fix; check again from about 20 Dec.
 - The sections below are dated updates, newest first.
 
+## UPDATE 2026-12-16 (8:45 pm) - Scheduled en-US recheck of all sitemap pages: clean
+
+- Fetched all 132 URLs from the 5 sitemaps in sitemap_index.xml as desktop Chrome, Android mobile, Googlebot and Bingbot (528 requests, plain URLs, no cache-buster). All returned 200 from the LiteSpeed cache (x-litespeed-cache: hit). "en-US" inside application/ld+json: 0 on every page and visitor type; "en-KE" present on all 132 pages; every page has structured data. The four pages fixed on 13 Dec stay clean. No cache-buster recheck was needed.
+- Also confirmed: nura-experience 1.148.1 is live - the staff sign-in page now carries its answer-box styles (nurax-11481-login-math) next to Jetpack's maths check.
+
 ## UPDATE 2026-12-16 (2:25 pm) - 15 Dec books entered from the register and till statement
 
 - Sales 15 Dec (all till, Completed): #2710 serum 400 (ULFPR6EZC3); #2711 bone straight frontal black 4,500 (ULFTH9QLJA); #2712 loose wave frontal black, colour 2, 3,500 (ULF6Q5RUXL); #2713 walk-in client paid via Leonora - loose wave red wine 3,500 + installation 1,000 + glueless installation 800 + delivery 200 = 5,500 (ULFB46FBKL; client's bank transfer failed, Leonora paid on her behalf; client name to add). Total 13,900 = register 13,700 + 200 delivery.

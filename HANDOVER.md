@@ -9,6 +9,13 @@ Last updated: 13 Dec 2026, 6:40 pm. Read this with [AGENTS.md](AGENTS.md) before
 - Search Console validations started 13 Dec, re-checked 6:40 pm: **404s - Pending 33, Failed 0** (no Passed counter shown yet); **Product snippets - Passed 0, Pending 12, Failed 0, Other 0**. Nothing failed, nothing to fix; check again from about 20 Dec.
 - The sections below are dated updates, newest first.
 
+## UPDATE 2026-12-19 (2:30 pm) - Bob Wig and Bob Wavy stock and offer prices
+
+- Bob Wig #271: sale price 3,500 (regular 4,000, no end date); stock tracking turned on at 5 (the 5 bob wigs made 19 Dec, PV-0148); buying price 950 on variations #272 and #273.
+- Bob Wavy #266: sale price 5,500 (regular 7,000, no end date); stock tracking turned on at 6 (6 imported from China, freight PV-0149); buying price 582.33 on variations #267, #268, #269, #808 = freight only - add the China supplier cost per wig.
+- Stock is shared across colour variations. LiteSpeed Purge All done; live pages show "Sale!" at KSh 3,500 and KSh 5,500.
+- Product descriptions still quote 4,000 and 7,000 - left unchanged pending the owner's OK.
+
 ## UPDATE 2026-12-19 (1:45 pm) - 16-19 Dec books entered from registers and the till statement to 19 Dec
 
 - 16 Dec: owner says no sales. Till items that day still unexplained/unbooked: payments out 3,900 (ULGKN6KHRV), 1,500 (ULGKN6KSS1), 300 (ULG8I6E1NX), 4,500 (ULGKN6NRSL) and a 400 receipt (ULGK65PFYU).

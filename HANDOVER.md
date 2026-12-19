@@ -9,6 +9,14 @@ Last updated: 13 Dec 2026, 6:40 pm. Read this with [AGENTS.md](AGENTS.md) before
 - Search Console validations started 13 Dec, re-checked 6:40 pm: **404s - Pending 33, Failed 0** (no Passed counter shown yet); **Product snippets - Passed 0, Pending 12, Failed 0, Other 0**. Nothing failed, nothing to fix; check again from about 20 Dec.
 - The sections below are dated updates, newest first.
 
+## UPDATE 2026-12-19 (1:45 pm) - 16-19 Dec books entered from registers and the till statement to 19 Dec
+
+- 16 Dec: owner says no sales. Till items that day still unexplained/unbooked: payments out 3,900 (ULGKN6KHRV), 1,500 (ULGKN6KSS1), 300 (ULG8I6E1NX), 4,500 (ULGKN6NRSL) and a 400 receipt (ULGK65PFYU).
+- 17 Dec sales #2716-#2718 = 3,800 (matches register and till; #2718 paid in three parts, payer split assumed). Vouchers PV-0131 import freight 5,750 for 6 imported bone straight wigs (ULHTM8WQWM) + PV-0132 charge 21; PV-0133 ventilation 2,400, PV-0134 bundles 200, PV-0135 wig cap 200, PV-0136 charge 27 (ULHKN6SD4T); PV-0137 WhatsApp advert 2 days 700 + PV-0138 charge 7 (ULHKN6SOG7). Unbooked: ULHFX6QSYP 800 to the owner's 0794 number.
+- 18 Dec sales #2720-#2725 = 23,000 (incl. the forgotten big serum 500 on #2721; #2722-#2724 client-to-item match assumed by payment order). New hidden product #2719 "Bone Straight Wig - Imported" 5,500, stock 6 -> 5, buying price 958.33 = freight only (China supplier cost still to add). Vouchers PV-0139 bundles 1,815 + PV-0140 extra 5 + PV-0141 charge 17 (ULIKN6VKIQ); PV-0142 360 wig cap 400, PV-0143/0144 deliveries 100 + 100, PV-0145 ventilation 4x4 + cap + bundle 750, PV-0146 bundles incl. 300 item and transaction costs 600 (split to confirm), PV-0147 charge 17 (ULIKN6VDPS). Unbooked receipts: ULIBD6ZWKY 3,000 and ULI3C7C31J 1,800; unbooked register lines: installation 1,000 + remover 400.
+- 19 Dec: ULJKN6Z962 8,300 + 45 -> PV-0148 5 bob wigs made for stock 4,750 (5 x 950 = 600 + 150 sewing + 200 bob cutting), PV-0149 import freight for 6 Bob wavy wigs 3,494 (2,994 shipment + 500 delivery), PV-0150 transaction costs 56, PV-0151 charge 45. Neither batch added to stock yet (owner to confirm products/prices).
+- Money card 19 Dec: till 80,819, cash 0, shop number -1,250, bank 0, total 79,569 (book balances; unbooked items excluded).
+
 ## UPDATE 2026-12-16 (8:45 pm) - Scheduled en-US recheck of all sitemap pages: clean
 
 - Fetched all 132 URLs from the 5 sitemaps in sitemap_index.xml as desktop Chrome, Android mobile, Googlebot and Bingbot (528 requests, plain URLs, no cache-buster). All returned 200 from the LiteSpeed cache (x-litespeed-cache: hit). "en-US" inside application/ld+json: 0 on every page and visitor type; "en-KE" present on all 132 pages; every page has structured data. The four pages fixed on 13 Dec stay clean. No cache-buster recheck was needed.

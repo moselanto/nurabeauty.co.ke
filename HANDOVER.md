@@ -1823,3 +1823,13 @@ All MK Desk features worth porting are now in NURA. Not ported on purpose: MK ve
 - Money card close: 19 Dec 93,483 · 20 Dec 90,463 · 21 Dec 89,774 · 22 Dec 96,472 · 23 Dec 87,320 (till 91,330, shop number −4,010).
 - Till check: 19–23 Dec movement ties to the statement except 182.60 of receiving charges on customer payments (not booked). Statement balance stays above NURA by an older gap of about 12,265.
 - Open: confirm #2740's 500 item; physical count of gel and small melting; shop phone statement; George's water curl product has no buying cost set (2,600 in note).
+
+## 2026-12-28 — NURA Desk: 23–27 Dec books posted and matched to till statement to 28 Dec
+
+- Statement to 28 Dec saved in the sandbox (not in the repo).
+- Orders, created and paid on the sale day: 23 Dec #2741–#2745 (17,100; #2741 cash 1,100), 24 Dec #2746–#2752 (17,300; #2752 cash 1,000). Client-to-item match assumed from register vs till amounts. Revamp, half-up and flat-iron are non-stock custom fees.
+- Vouchers PV-0189–PV-0218 (till, code on main voucher, charges separate) and PV-0219 (shop number, bundles 75). 25–27 Dec: adverts PV-0203/0205, Uber PV-0199 (transport), shop expenses PV-0201, CEO medical PV-0213/0215 (staff welfare), owner's drawings PV-0207/0209/0211/0217.
+- Stock: #2719 imported bone straight 4; Latisha Dupe Black −2 (recount); Bone Straight 613 #2065 has stock tracking off.
+- Money card close: 23 Dec 97,891 · 24 Dec 113,274 · 25 Dec 108,683 · 26 Dec 105,498 · 27 Dec 99,242 (till 101,227, cash 2,100, shop number −4,085).
+- Till check: 23–27 Dec movement ties to the statement except 136.40 receiving charges (319.00 unbooked since 19 Dec). Older gap about 12,128 remains.
+- Open: ventilation 4 × 600 vs five colours listed (PV-0192); small "bundles" 75/50/75 booked as data bundles; Uber as business or personal; receiving-charges voucher.

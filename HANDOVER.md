@@ -1814,3 +1814,12 @@ All MK Desk features worth porting are now in NURA. Not ported on purpose: MK ve
 - Nothing in 1.73.8 to 1.77.1 / 1.71.0 to 1.72.0 was tested on the live site by the agent; owner test checklists: part pay to zero, single receipt e-mail, reused code refused, void restocks + VOID, Bill booking with deposit, WhatsApp receipt on website order (API only).
 - Address (Stanbank House, 2nd Floor, Room 20, Moi Avenue, Nairobi CBD, 00100) and hours (Mon-Sat 9:00am-7:30pm, Sun closed) must match the Google Business Profile, Apple Business, Bing Places and directories.
 - Watch error log for "cron event list could not be saved" (DB connection limit); should stop after real cron + Redis.
+
+## 2026-12-28 — NURA Desk: 19–23 Dec books posted and matched to till codes
+
+- Orders (all Till, studio walk-in, created on the sale day): 19 Dec #2728–#2733 (20,300; #2733 paid 20 Dec), 21 Dec #2734 (3,500), 22 Dec #2735–#2740 (15,300). #2740 = installation 1,000 + non-stock fee 500 "not in register" (owner to confirm item). Client-to-item match assumed from register vs till amounts.
+- PV-0149 changed to PR shoot/TikTok live 2,000. New vouchers PV-0152–PV-0180 (Till, codes on main voucher, charges reference code in note) and PV-0181–PV-0188 (shop M-Pesa number, no codes). PV-0179 = owner's drawings 8,100 (household, not shop).
+- Stock: Bob Wavy #266 now 5 (sold variant 808 as closest to "piano"). Loose Wave Black −2, Latisha Dupe Black −1 need recount. Gel #2148 and CSCR melting spray #2131 have stock tracking off, so a missing unit can't be shown from records.
+- Money card close: 19 Dec 93,483 · 20 Dec 90,463 · 21 Dec 89,774 · 22 Dec 96,472 · 23 Dec 87,320 (till 91,330, shop number −4,010).
+- Till check: 19–23 Dec movement ties to the statement except 182.60 of receiving charges on customer payments (not booked). Statement balance stays above NURA by an older gap of about 12,265.
+- Open: confirm #2740's 500 item; physical count of gel and small melting; shop phone statement; George's water curl product has no buying cost set (2,600 in note).

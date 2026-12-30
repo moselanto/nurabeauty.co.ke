@@ -1843,3 +1843,11 @@ All MK Desk features worth porting are now in NURA. Not ported on purpose: MK ve
 - Residual −276.05: small receiving-fee and charge differences before 19 Dec. Likely cause, not itemised.
 - Timing only, nets to 0: UKKKQ3K9T3 (20 Nov, booked 25 Nov via #2573/PV-0114); UL8C55ERQS (8 Dec, part of #2659).
 - Likely classification: three of the 16 Dec payouts (3,900, 1,500, 4,500) went to the shop phone number, so probably till → shop number transfers (shop number in NURA is −4,085). The 1 Dec receipts may be sales already recorded under another payment method; check before booking.
+
+## 2026-12-30 — NURA Desk: 29–30 Dec books posted (statement to 30 Dec)
+
+- Orders, 29 Dec, all Till: #2754 4,500 ULTJP7HFZE; #2755 5,800 ULTOQ7YKRM; #2756 3,300 ULTD78TMDU; #2757 4,900 ULTK08CD7K. #2757 includes a 400 non-stock line "not in register". Register 18,100 vs till 18,500.
+- Vouchers PV-0221–PV-0231. PV-0221 ULTKN8AJQD 4,030 (5 closures 3,750 + machine/wig cap 250 + 30); PV-0223 ULTFX8E5N5 3,035 drawings; PV-0225 receiving fees 101.75; PV-0226 ULUFX8F44H 500 drawings; PV-0228 ULUB48CP4O 1,000 (CEO medication 430 + fare 570); PV-0230 ULUB48CW8P 500 fare; charges on separate vouchers.
+- Skipped: ULTKN89UTY 750 + 7 to the shop phone (29 Dec, purpose unknown); ULUKN8DLSH 5,000 + 29 to the shop phone (30 Dec, owner to record later).
+- Till check: NURA 112,185.23 vs statement 123,875.70 at 29 Dec close; NURA 110,170.23 vs 116,831.70 on 30 Dec. Difference = old gap 12,447.47 − 757 − 5,029. Fully explained.
+- Not posted: the 24 Dec expense register lines (delivery 100, nails/pedicure 1,000, "caset" 1,500) have no codes; owner to say how they were paid.

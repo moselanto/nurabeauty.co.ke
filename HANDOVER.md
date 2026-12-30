@@ -1851,3 +1851,9 @@ All MK Desk features worth porting are now in NURA. Not ported on purpose: MK ve
 - Skipped: ULTKN89UTY 750 + 7 to the shop phone (29 Dec, purpose unknown); ULUKN8DLSH 5,000 + 29 to the shop phone (30 Dec, owner to record later).
 - Till check: NURA 112,185.23 vs statement 123,875.70 at 29 Dec close; NURA 110,170.23 vs 116,831.70 on 30 Dec. Difference = old gap 12,447.47 − 757 − 5,029. Fully explained.
 - Not posted: the 24 Dec expense register lines (delivery 100, nails/pedicure 1,000, "caset" 1,500) have no codes; owner to say how they were paid.
+
+## 2026-12-30 — #2757 fix, 24 Dec shop-phone vouchers, Latisha count
+
+- #2757: the 400 "not in register" line was replaced with Luodais Curl Keeper x1 (product 2144). Stock tracking is off for that product, so no quantity came off.
+- 24 Dec, paid from the shop number, no codes: PV-0232 delivery 100, PV-0233 nails/pedicure 1,000 (shop or personal still to confirm), PV-0234 "Caset" 1,500 (item to confirm). Shop number now −6,685.
+- Latisha sold to 30 Dec: Latisha Dupe Frontal Black (357) x3: #2721, #2732, #2746. Latisha Sensational Body Wave Black (351) x1: #2616. #2703 (Burgundy) was cancelled. Variant 357 shows stock −2 with buying price 1,000; PV-0085 (9 Dec, 7,044 "Latisha dupe packets") was never added to stock.

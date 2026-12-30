@@ -1833,3 +1833,13 @@ All MK Desk features worth porting are now in NURA. Not ported on purpose: MK ve
 - Money card close: 23 Dec 97,891 · 24 Dec 113,274 · 25 Dec 108,683 · 26 Dec 105,498 · 27 Dec 99,242 (till 101,227, cash 2,100, shop number −4,085).
 - Till check: 23–27 Dec movement ties to the statement except 136.40 receiving charges (319.00 unbooked since 19 Dec). Older gap about 12,128 remains.
 - Open: ventilation 4 × 600 vs five colours listed (PV-0192); small "bundles" 75/50/75 booked as data bundles; Uber as business or personal; receiving-charges voucher.
+
+## 2026-12-30 — NURA Desk: PV-0220 receiving fees + till gap breakdown
+
+- PV-0220, 27 Dec, 319.00 from Till, M-Pesa, bank & card charges. NURA kept only the first 254 characters of the note. Full code list: 19 Dec ULJOW7407Y 24.20, ULJO76XIEN 7.70, ULJLE6ZNBK 5.50, ULJ8R706ZW 30.25, ULJB7705JJ 35.75; 20 Dec ULKC36PFB9 5.50; 21 Dec ULLGQ71RDH 19.25; 22 Dec ULMNF6ZHHT 7.70, ULMAJ6T3ZQ 24.75, ULMNV7RJMD 8.25, ULMP77G8Y9 8.25, ULMKN7FWQH 5.50; 23 Dec ULNRP7E6CR 13.75, ULNIM7PBLF 27.50, ULNCM7L5Y6 44.00; 24 Dec ULOS09O11I 22.00, ULOGT8GMZX 8.25, ULO0A79IC8 12.65, ULOGY75TX0 8.25.
+- Till after PV-0220: NURA 100,907.98 vs statement 113,355.45 at 27 Dec close. Gap 12,447.47, flat since 18 Dec (19–27 Dec fully matched).
+- Method: NURA book of accounts export (journal account 1020, 1 Oct–28 Dec) compared day by day with the statement to 28 Dec, and every statement code searched in the export.
+- Confirmed (code absent from NURA, and the gap moves by that amount that day). Receipts in, 25,050: UKKTQ8J93N 900 (20 Nov); UL1D54DNHU 400, UL1JU3WRY2 5,000, UL1J43XQDQ 5,500, UL1R53XC1L 4,500 (1 Dec); UL5GY4MTA5 500 (5 Dec); ULDBD6EYXH 2,000 (13 Dec); ULEDJ60HNT 500, ULETD7IMYJ 550 (14 Dec); ULGK65PFYU 400 (16 Dec); ULIBD6ZWKY 3,000, ULI3C7C31J 1,800 (18 Dec). Payments out incl. charges, 12,326.48: UKN5Q435QW 707 (23 Nov), UL25Q58N45 537 (2 Dec), ULG8I6E1NX 304, ULGKN6KHRV 3,929, ULGKN6KSS1 1,512, ULGKN6NRSL 4,529 (16 Dec), ULHFX6QSYP 807 (17 Dec), ULETD7IMYJ charge 1.48. Net +12,723.52.
+- Residual −276.05: small receiving-fee and charge differences before 19 Dec. Likely cause, not itemised.
+- Timing only, nets to 0: UKKKQ3K9T3 (20 Nov, booked 25 Nov via #2573/PV-0114); UL8C55ERQS (8 Dec, part of #2659).
+- Likely classification: three of the 16 Dec payouts (3,900, 1,500, 4,500) went to the shop phone number, so probably till → shop number transfers (shop number in NURA is −4,085). The 1 Dec receipts may be sales already recorded under another payment method; check before booking.
